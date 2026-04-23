@@ -89,8 +89,12 @@ export function SupabaseDiagnostic() {
       </div>
       
       {status === 'error' && (
-        <div className="bg-destructive text-white text-[10px] text-center py-1 font-bold animate-pulse">
-          SISTEMA EM MODO DEMO: SUPABASE NÃO CONFIGURADO
+        <div className="bg-destructive text-white text-[10px] text-center py-1 font-bold animate-pulse flex flex-col items-center gap-1">
+          <span>SISTEMA EM MODO DEMO: SUPABASE NÃO CONFIGURADO</span>
+          <span className="opacity-80 font-normal">
+            Dica: Se estiver usando o Supabase Externo, as variáveis devem ser 
+            <strong>VITE_SUPABASE_URL</strong> e <strong>VITE_SUPABASE_ANON_KEY</strong>.
+          </span>
         </div>
       )}
     </div>
