@@ -12,24 +12,21 @@ export const Route = createFileRoute('/')({
 });
 
 function LoginComponent() {
-  const [users, setUsers] = useState<User[]>([
-    { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
-    { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
-    { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
-  ]);
-  const [loading, setLoading] = useState(false);
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchUsers() {
-      const url = import.meta.env.VITE_SUPABASE_URL;
-      if (!url || url.includes('placeholder')) return;
-
       try {
         const { data, error } = await supabase.from('users').select('*');
-        if (error) throw error;
-        if (data && data.length > 0) setUsers(data);
+        if (error) {
+          console.error('Supabase error fetching users:', error);
+          toast.error(`Erro ao buscar usuários: ${error.message}`);
+          throw error;
+        }
+        if (data) setUsers(data);
       } catch (error) {
         console.error('Error fetching users:', error);
       } finally {
