@@ -12,9 +12,11 @@ export const Route = createFileRoute('/')({
 });
 
 const MOCK_USERS: User[] = [
-  { id: '1', nome: 'João Garçom', email: 'joao@arena.com', tipo: 'garcom' },
-  { id: '2', nome: 'Maria Garçom', email: 'maria@arena.com', tipo: 'garcom' },
-  { id: '3', nome: 'Carlos Caixa', email: 'carlos@arena.com', tipo: 'caixa' },
+  { id: '1', nome: 'Garçom 1', email: 'garcom1@arena.com', tipo: 'garcom' },
+  { id: '2', nome: 'Garçom 2', email: 'garcom2@arena.com', tipo: 'garcom' },
+  { id: '3', nome: 'Garçom 3', email: 'garcom3@arena.com', tipo: 'garcom' },
+  { id: '4', nome: 'Caixa', email: 'caixa@arena.com', tipo: 'caixa' },
+  { id: '5', nome: 'Admin', email: 'admin@arena.com', tipo: 'admin' },
 ];
 
 function LoginComponent() {
