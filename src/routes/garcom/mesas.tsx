@@ -92,10 +92,15 @@ function MesasComponent() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
-      <header className="bg-primary p-4 text-white flex justify-between items-center shadow-md">
-        <div>
-          <h1 className="text-xl font-bold">Mesas</h1>
-          <p className="text-xs opacity-80">Garçom: {user?.nome}</p>
+      <header className="bg-primary p-5 text-white flex justify-between items-center shadow-lg sticky top-0 z-10">
+        <div className="flex items-center gap-3">
+          <div className="bg-black text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-black border border-white/20">8</div>
+          <div>
+            <h1 className="text-xl font-black uppercase tracking-tighter">MESAS</h1>
+            <p className="text-[10px] opacity-70 font-bold uppercase flex items-center gap-1">
+              Garçom: {user?.nome}
+            </p>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button variant="ghost" size="icon" onClick={fetchData}>
