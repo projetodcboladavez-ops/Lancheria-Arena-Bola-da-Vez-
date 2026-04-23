@@ -20,15 +20,8 @@ function LoginComponent() {
   useEffect(() => {
     async function fetchUsers() {
       try {
-        if (!supabaseIsConfigured) {
-          // Add dummy users for development/testing if Supabase is not configured
-          setUsers([
-            { id: '1', nome: 'Admin (Mock)', email: 'admin@mock.com', tipo: 'caixa' },
-            { id: '2', nome: 'Garçom (Mock)', email: 'garcom@mock.com', tipo: 'garcom' }
-          ]);
-          setLoading(false);
-          return;
-        }
+        // 5. REMOVER FALLBACK MOCK
+        // Não permitir modo mock. Se não conectar, o sistema deve falhar claramente.
 
         const { data, error } = await supabase.from('users').select('*');
         if (error) {
