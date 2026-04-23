@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tanstack-start-app",
@@ -5,3 +6,12 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
 }
+=======
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tanstack-start-app",
+  "compatibility_date": "2025-09-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+}
+>>>>>>> 57d151c298968df1d6c0bcdaf880c2edd2e34ea1
