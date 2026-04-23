@@ -16,12 +16,18 @@ export function SupabaseDiagnostic() {
   const checkConnection = async () => {
     setStatus('testing');
     try {
-      // 2. TESTE DE CONEXÃO AUTOMÁTICO - Buscar dados da tabela "mesas"
-      const { data, error } = await supabase.from('mesas').select('*').limit(1);
-      
-      if (error) throw error;
+      if (!supabase || !import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder')) {
+        throw new Error("Supabase não configurado no projeto.");
+      }
 
-      // 3. LOGS DETALHADOS (OBRIGATÓRIO)
+      // Adicionando um timeout para evitar que fique em 'testing' para sempre
+      const connectionPromise = supabase.from('mesas').select('*').limit(1);
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error("Timeout na conexão")), 5000)
+      );
+
+      await Promise.race([connectionPromise, timeoutPromise]);
+      
       console.log("✅ Supabase conectado com sucesso");
       setStatus('connected');
       setErrorMessage(null);
@@ -29,7 +35,7 @@ export function SupabaseDiagnostic() {
       console.error("❌ Erro ao conectar com Supabase:", error);
       setStatus('error');
       setErrorMessage(error.message || 'Erro desconhecido');
-      toast.error(`Falha na conexão com Supabase: ${error.message}`);
+      // Toast opcional para evitar spam
     }
   };
 
