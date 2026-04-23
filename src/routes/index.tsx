@@ -25,27 +25,33 @@ function LoginComponent() {
 
   useEffect(() => {
     async function fetchUsers() {
+      console.log('Iniciando busca de usuários...');
       try {
         if (!supabaseIsConfigured) {
           console.warn('Supabase não configurado, usando dados locais');
           setUsers(MOCK_USERS);
+          setLoading(false);
           return;
         }
 
-        const { data, error } = await supabase.from('users').select('*');
-        if (error) {
-          console.error('Supabase error fetching users:', error);
-          setUsers(MOCK_USERS);
-          return;
-        }
+        // Timeout de 3 segundos para a busca
+        const fetchPromise = supabase.from('users').select('*');
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error("Timeout")), 3000)
+        );
+
+        const { data, error }: any = await Promise.race([fetchPromise, timeoutPromise]);
         
-        if (data && data.length > 0) {
+        if (error) {
+          console.error('Supabase error:', error);
+          setUsers(MOCK_USERS);
+        } else if (data && data.length > 0) {
           setUsers(data);
         } else {
           setUsers(MOCK_USERS);
         }
       } catch (error) {
-        console.error('Error fetching users:', error);
+        console.error('Erro ao buscar usuários, usando mock:', error);
         setUsers(MOCK_USERS);
       } finally {
         setLoading(false);
