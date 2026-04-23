@@ -185,7 +185,7 @@ function CardapioComponent() {
                           </Button>
                           <span className="font-bold text-lg">{carrinho[produto.id]}</span>
                           <Button 
-                            variant="primary" 
+                            variant="default" 
                             size="icon" 
                             className="h-8 w-8 rounded-full bg-primary"
                             onClick={() => updateCarrinho(produto.id, 1)}
