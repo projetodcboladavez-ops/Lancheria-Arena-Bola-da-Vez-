@@ -19,8 +19,13 @@ function LoginComponent() {
 
   useEffect(() => {
     async function fetchUsers() {
-      // If using placeholders, use mocks immediately
-      if (!import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder')) {
+      console.log('LoginComponent: Fetching users...');
+      const url = import.meta.env.VITE_SUPABASE_URL;
+      console.log('LoginComponent: VITE_SUPABASE_URL:', url);
+
+      // If using placeholders or missing URL, use mocks immediately
+      if (!url || url.includes('placeholder')) {
+        console.log('LoginComponent: Using mock users');
         setUsers([
           { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
           { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
@@ -31,11 +36,16 @@ function LoginComponent() {
       }
 
       try {
+        console.log('LoginComponent: Fetching from Supabase...');
         const { data, error } = await supabase.from('users').select('*');
-        if (error) throw error;
+        if (error) {
+          console.error('LoginComponent: Supabase error:', error);
+          throw error;
+        }
+        console.log('LoginComponent: Fetched users:', data);
         setUsers(data || []);
       } catch (error) {
-        console.error('Error fetching users:', error);
+        console.error('LoginComponent: Error fetching users:', error);
         setUsers([
           { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
           { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
@@ -90,6 +100,9 @@ function LoginComponent() {
                   <div className={`h-3 w-3 rounded-full ${u.tipo === 'caixa' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
                 </Button>
               ))}
+              {users.length === 0 && (
+                <p className="text-center text-sm text-gray-400">Nenhum usuário encontrado</p>
+              )}
             </div>
           )}
         </CardContent>
