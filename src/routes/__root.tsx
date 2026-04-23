@@ -34,14 +34,12 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Arena Bola da Vez - Gestão" },
+      { name: "description", content: "Sistema de gestão de comandas Arena Bola da Vez" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Arena Bola da Vez" },
+      { property: "og:description", content: "Gestão de comandas" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -57,7 +55,7 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>
@@ -70,20 +68,12 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
-  useEffect(() => {
-    const url = import.meta.env.VITE_SUPABASE_URL;
-    if (!url || url.includes('placeholder')) {
-      toast.error('Supabase URL or Anon Key is missing. Please connect Supabase in the Lovable Integrations tab.', {
-        duration: Infinity,
-        position: 'top-center',
-      });
-    }
-  }, []);
-
+  // A validação detalhada agora é feita pelo SupabaseDiagnostic
   return (
     <AuthProvider>
+      <SupabaseDiagnostic />
       <Outlet />
-      <Toaster position="top-center" />
+      <Toaster position="top-center" richColors />
     </AuthProvider>
   );
 }
