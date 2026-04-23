@@ -13,17 +13,20 @@ export const Route = createFileRoute('/')({
 
 function LoginComponent() {
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-      setLoading(true);
-
+    async function fetchUsers() {
       try {
         const { data, error } = await supabase.from('users').select('*');
-        if (error) throw error;
-        if (data && data.length > 0) setUsers(data);
+        if (error) {
+          console.error('Supabase error fetching users:', error);
+          toast.error(`Erro ao buscar usuários: ${error.message}`);
+          throw error;
+        }
+        if (data) setUsers(data);
       } catch (error) {
         console.error('Error fetching users:', error);
       } finally {
