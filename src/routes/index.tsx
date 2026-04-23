@@ -19,13 +19,23 @@ function LoginComponent() {
 
   useEffect(() => {
     async function fetchUsers() {
+      // If using placeholders, use mocks immediately
+      if (!import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder')) {
+        setUsers([
+          { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
+          { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
+          { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
+        ]);
+        setLoading(false);
+        return;
+      }
+
       try {
         const { data, error } = await supabase.from('users').select('*');
         if (error) throw error;
         setUsers(data || []);
       } catch (error) {
         console.error('Error fetching users:', error);
-        // Provide mocks if DB fails or is empty
         setUsers([
           { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
           { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
