@@ -69,19 +69,18 @@ function LoginComponent() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-black text-primary tracking-tighter flex items-center justify-center gap-3">
-            <div className="bg-black text-white rounded-full w-10 h-10 flex items-center justify-center text-xl shadow-lg border-2 border-primary">8</div>
+          <CardTitle className="text-3xl font-black text-primary tracking-tighter text-center">
             ARENA BOLA DA VEZ
           </CardTitle>
-          <CardDescription className="font-bold tracking-widest text-xs opacity-60 uppercase">Sistema de Comandas</CardDescription>
+          <CardDescription className="font-bold tracking-widest text-xs text-primary uppercase">Sistema de Comandas</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleEmailLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
+              <Label htmlFor="email" className="text-primary font-bold">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -89,10 +88,11 @@ function LoginComponent() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                className="border-primary/20 focus:border-primary"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Senha</Label>
+              <Label htmlFor="password" title="Senha" className="text-primary font-bold">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -100,14 +100,15 @@ function LoginComponent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                className="border-primary/20 focus:border-primary"
               />
             </div>
-            <Button type="submit" className="w-full h-12 text-lg font-bold" disabled={loading}>
+            <Button type="submit" className="w-full h-12 text-lg font-bold bg-primary text-black hover:bg-primary/90" disabled={loading}>
               {loading ? 'Entrando...' : 'Entrar'}
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="justify-center text-xs text-gray-400">
+        <CardFooter className="justify-center text-xs text-primary font-bold">
           v1.1.0 - Arena Bola da Vez
         </CardFooter>
       </Card>

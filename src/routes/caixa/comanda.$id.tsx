@@ -74,7 +74,7 @@ function CaixaComandaDetailComponent() {
     fetchData();
   }, [fetchData]);
 
-  const total = itens.reduce((acc, item) => acc + item.preco_unitario * item.quantidade, 0);
+  const total = itens.reduce((acc: number, item: ItemPedido & { produto: any }) => acc + item.preco_unitario * item.quantidade, 0);
 
   const handleFinalizarPagamento = async (formaPagamento: Pagamento['forma_pagamento']) => {
     if (!comanda) return;
@@ -104,13 +104,8 @@ function CaixaComandaDetailComponent() {
 
       if (comandaError) throw comandaError;
 
-      // 3. Atualizar mesa para livre
-      if (comanda.mesa_id) {
-        await supabase
-          .from('mesas')
-          .update({ status: 'livre' })
-          .eq('id', comanda.mesa_id);
-      }
+      // Mesa é atualizada automaticamente pelo trigger atualizar_status_mesa
+      // (só vai para 'livre' quando todas as comandas da mesa estiverem fechadas)
 
       toast.success('Pagamento realizado e comanda fechada!');
       setIsPaymentOpen(false);
@@ -152,7 +147,7 @@ function CaixaComandaDetailComponent() {
         <div className="space-y-3">
           <h2 className="text-sm font-bold text-gray-500 uppercase px-1">Itens da Conta</h2>
           <div className="bg-white rounded-2xl border shadow-sm divide-y overflow-hidden">
-            {itens.map((item) => (
+            {itens.map((item: ItemPedido & { produto: any }) => (
               <div key={item.id} className="p-4 flex justify-between items-center">
                 <div className="flex items-center gap-3">
                   <div className="bg-gray-100 font-bold text-sm h-8 w-8 rounded-lg flex items-center justify-center">
@@ -208,13 +203,24 @@ function CaixaComandaDetailComponent() {
             <Button 
               variant="outline" 
               className="h-16 justify-start gap-4 text-lg font-bold border-2 rounded-2xl hover:bg-primary/5 hover:border-primary"
-              onClick={() => handleFinalizarPagamento('cartao')}
+              onClick={() => handleFinalizarPagamento('credito')}
               disabled={processing}
             >
               <div className="bg-purple-100 p-2 rounded-xl text-purple-600">
                 <CreditCard className="h-6 w-6" />
               </div>
-              CARTÃO (DÉB/CRÉD)
+              CARTÃO CRÉDITO
+            </Button>
+            <Button 
+              variant="outline" 
+              className="h-16 justify-start gap-4 text-lg font-bold border-2 rounded-2xl hover:bg-primary/5 hover:border-primary"
+              onClick={() => handleFinalizarPagamento('debito')}
+              disabled={processing}
+            >
+              <div className="bg-orange-100 p-2 rounded-xl text-orange-600">
+                <CreditCard className="h-6 w-6" />
+              </div>
+              CARTÃO DÉBITO
             </Button>
             <Button 
               variant="outline" 
