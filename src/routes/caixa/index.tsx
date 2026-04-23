@@ -62,6 +62,7 @@ function CaixaDashboardComponent() {
         setComandas([]);
         setFilteredComandas([]);
       }
+      setLoading(false); // Ensure loading stops even on error
     } finally {
       setLoading(false);
     }
