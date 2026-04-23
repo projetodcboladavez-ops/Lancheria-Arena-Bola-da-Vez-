@@ -69,6 +69,17 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    const isPlaceholder = supabase.auth.getSession ? false : true; // Or some other check
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    if (!url || url.includes('placeholder')) {
+      toast.error('Supabase URL or Anon Key is missing. Please connect Supabase in the Lovable Integrations tab.', {
+        duration: Infinity,
+        position: 'top-center',
+      });
+    }
+  }, []);
+
   return (
     <AuthProvider>
       <Outlet />
