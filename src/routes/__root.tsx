@@ -3,6 +3,7 @@ import { AuthProvider } from "../hooks/useAuth";
 import { Toaster, toast } from "sonner";
 import { useEffect } from "react";
 import { supabase } from "../lib/supabase";
+import { SupabaseDiagnostic } from "../components/SupabaseDiagnostic";
 
 import appCss from "../styles.css?url";
 
