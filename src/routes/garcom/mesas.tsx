@@ -14,31 +14,33 @@ export const Route = createFileRoute('/garcom/mesas')({
 });
 
 function MesasComponent() {
-  const [mesas, setMesas] = useState<Mesa[]>(
-    Array.from({ length: 10 }, (_, i) => ({ id: `${i + 1}`, numero: i + 1, status: 'livre' }))
-  );
+  const [mesas, setMesas] = useState<Mesa[]>([]);
   const [comandasAbertas, setComandasAbertas] = useState<Comanda[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const fetchData = useCallback(async () => {
-    const url = import.meta.env.VITE_SUPABASE_URL;
-    if (!url || url.includes('placeholder')) return;
-
     try {
       const [mesasRes, comandasRes] = await Promise.all([
         supabase.from('mesas').select('*').order('numero'),
         supabase.from('comandas').select('*').eq('status', 'aberta')
       ]);
 
-      if (mesasRes.error) throw mesasRes.error;
-      if (comandasRes.error) throw comandasRes.error;
+      if (mesasRes.error) {
+        console.error('Supabase error fetching mesas:', mesasRes.error);
+        throw mesasRes.error;
+      }
+      if (comandasRes.error) {
+        console.error('Supabase error fetching comandas:', comandasRes.error);
+        throw comandasRes.error;
+      }
 
-      if (mesasRes.data && mesasRes.data.length > 0) setMesas(mesasRes.data);
+      if (mesasRes.data) setMesas(mesasRes.data);
       setComandasAbertas(comandasRes.data || []);
     } catch (error) {
       console.error('Error fetching data:', error);
+      toast.error('Erro ao buscar dados do servidor');
     } finally {
       setLoading(false);
     }
@@ -53,17 +55,29 @@ function MesasComponent() {
   useRealtimeSubscription('comandas', fetchData);
 
   const handleMesaClick = async (mesa: Mesa) => {
-    const comandaAberta = comandasAbertas.find(c => c.mesa_id === mesa.id);
+    try {
+      // 1. Buscar comanda aberta no banco para garantir consistência
+      const { data: comandaExistente, error: searchError } = await supabase
+        .from('comandas')
+        .select('*')
+        .eq('mesa_id', mesa.id)
+        .eq('status', 'aberta')
+        .maybeSingle();
 
-    if (comandaAberta) {
-      navigate({ to: '/garcom/comanda/$id', params: { id: comandaAberta.id } });
-    } else {
-      // Criar nova comanda
-      try {
-        const { data, error } = await supabase
+      if (searchError) {
+        console.error('Supabase error searching comanda:', searchError);
+        throw searchError;
+      }
+
+      if (comandaExistente) {
+        // 2. Se existir, navegar para ela
+        navigate({ to: '/garcom/comanda/$id', params: { id: comandaExistente.id } });
+      } else {
+        // 3. Se não existir, criar nova comanda
+        const { data: novaComanda, error: insertError } = await supabase
           .from('comandas')
           .insert({
-            numero: Math.floor(1000 + Math.random() * 9000), // Número aleatório para a comanda
+            numero: Math.floor(1000 + Math.random() * 9000),
             mesa_id: mesa.id,
             status: 'aberta',
             data_abertura: new Date().toISOString()
@@ -71,17 +85,31 @@ function MesasComponent() {
           .select()
           .single();
 
-        if (error) throw error;
+        if (insertError) {
+          console.error('Supabase error creating comanda:', insertError);
+          throw insertError;
+        }
 
-        // Atualizar status da mesa para ocupada
-        await supabase.from('mesas').update({ status: 'ocupada' }).eq('id', mesa.id);
+        // 4. Atualizar status da mesa para ocupada
+        const { error: updateError } = await supabase
+          .from('mesas')
+          .update({ status: 'ocupada' })
+          .eq('id', mesa.id);
+
+        if (updateError) {
+          console.error('Supabase error updating mesa status:', updateError);
+          // Não lançamos erro aqui para não travar o fluxo se apenas a mesa não atualizou, 
+          // mas o ideal é que tudo funcione.
+        }
 
         toast.success(`Mesa ${mesa.numero} aberta!`);
-        navigate({ to: '/garcom/comanda/$id', params: { id: data.id } });
-      } catch (error) {
-        console.error('Error creating command:', error);
-        toast.error('Erro ao abrir comanda');
+        
+        // 5. Redirecionar para tela da comanda
+        navigate({ to: '/garcom/comanda/$id', params: { id: novaComanda.id } });
       }
+    } catch (error: any) {
+      console.error('Erro real no fluxo de comanda:', error);
+      toast.error(`Erro ao processar mesa: ${error.message || 'Erro desconhecido'}`);
     }
   };
 
@@ -91,7 +119,12 @@ function MesasComponent() {
   };
 
   if (loading) {
-    return <div className="flex h-screen items-center justify-center">Carregando...</div>;
+    return (
+      <div className="flex flex-col h-screen items-center justify-center gap-4 bg-gray-50">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent shadow-lg"></div>
+        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest animate-pulse">Carregando Mesas...</p>
+      </div>
+    );
   }
 
   return (
@@ -119,7 +152,7 @@ function MesasComponent() {
       <main className="p-4">
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
           {mesas.map((mesa) => {
-            const isOcupada = comandasAbertas.some(c => c.mesa_id === mesa.id);
+            const isOcupada = mesa.status === 'ocupada' || comandasAbertas.some(c => c.mesa_id === mesa.id);
             return (
               <Card 
                 key={mesa.id}
@@ -139,11 +172,16 @@ function MesasComponent() {
               </Card>
             );
           })}
+          {mesas.length === 0 && (
+            <div className="col-span-full text-center py-10 text-gray-400">
+              Nenhuma mesa cadastrada no banco.
+            </div>
+          )}
         </div>
       </main>
 
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-3 flex justify-around">
-        <Button variant="ghost" className="flex flex-col h-auto py-2 gap-1 text-primary">
+        <Button variant="ghost" onClick={fetchData} className="flex flex-col h-auto py-2 gap-1 text-primary">
           <div className="bg-primary/10 p-2 rounded-full">
             <RefreshCcw className="h-6 w-6" />
           </div>
