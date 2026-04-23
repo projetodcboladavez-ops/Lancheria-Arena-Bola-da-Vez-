@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CaixaIndexRouteImport } from './routes/caixa/index'
+import { Route as GarcomMesasRouteImport } from './routes/garcom/mesas'
+import { Route as GarcomCardapioRouteImport } from './routes/garcom/cardapio'
+import { Route as GarcomComandaIdRouteImport } from './routes/garcom/comanda.$id'
+import { Route as CaixaComandaIdRouteImport } from './routes/caixa/comanda.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CaixaIndexRoute = CaixaIndexRouteImport.update({
+  id: '/caixa/',
+  path: '/caixa/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GarcomMesasRoute = GarcomMesasRouteImport.update({
+  id: '/garcom/mesas',
+  path: '/garcom/mesas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GarcomCardapioRoute = GarcomCardapioRouteImport.update({
+  id: '/garcom/cardapio',
+  path: '/garcom/cardapio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GarcomComandaIdRoute = GarcomComandaIdRouteImport.update({
+  id: '/garcom/comanda/$id',
+  path: '/garcom/comanda/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaixaComandaIdRoute = CaixaComandaIdRouteImport.update({
+  id: '/caixa/comanda/$id',
+  path: '/caixa/comanda/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/garcom/cardapio': typeof GarcomCardapioRoute
+  '/garcom/mesas': typeof GarcomMesasRoute
+  '/caixa/': typeof CaixaIndexRoute
+  '/caixa/comanda/$id': typeof CaixaComandaIdRoute
+  '/garcom/comanda/$id': typeof GarcomComandaIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/garcom/cardapio': typeof GarcomCardapioRoute
+  '/garcom/mesas': typeof GarcomMesasRoute
+  '/caixa': typeof CaixaIndexRoute
+  '/caixa/comanda/$id': typeof CaixaComandaIdRoute
+  '/garcom/comanda/$id': typeof GarcomComandaIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/garcom/cardapio': typeof GarcomCardapioRoute
+  '/garcom/mesas': typeof GarcomMesasRoute
+  '/caixa/': typeof CaixaIndexRoute
+  '/caixa/comanda/$id': typeof CaixaComandaIdRoute
+  '/garcom/comanda/$id': typeof GarcomComandaIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/garcom/cardapio'
+    | '/garcom/mesas'
+    | '/caixa/'
+    | '/caixa/comanda/$id'
+    | '/garcom/comanda/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/garcom/cardapio'
+    | '/garcom/mesas'
+    | '/caixa'
+    | '/caixa/comanda/$id'
+    | '/garcom/comanda/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/garcom/cardapio'
+    | '/garcom/mesas'
+    | '/caixa/'
+    | '/caixa/comanda/$id'
+    | '/garcom/comanda/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GarcomCardapioRoute: typeof GarcomCardapioRoute
+  GarcomMesasRoute: typeof GarcomMesasRoute
+  CaixaIndexRoute: typeof CaixaIndexRoute
+  CaixaComandaIdRoute: typeof CaixaComandaIdRoute
+  GarcomComandaIdRoute: typeof GarcomComandaIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,21 +117,52 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/caixa/': {
+      id: '/caixa/'
+      path: '/caixa'
+      fullPath: '/caixa/'
+      preLoaderRoute: typeof CaixaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/garcom/mesas': {
+      id: '/garcom/mesas'
+      path: '/garcom/mesas'
+      fullPath: '/garcom/mesas'
+      preLoaderRoute: typeof GarcomMesasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/garcom/cardapio': {
+      id: '/garcom/cardapio'
+      path: '/garcom/cardapio'
+      fullPath: '/garcom/cardapio'
+      preLoaderRoute: typeof GarcomCardapioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/garcom/comanda/$id': {
+      id: '/garcom/comanda/$id'
+      path: '/garcom/comanda/$id'
+      fullPath: '/garcom/comanda/$id'
+      preLoaderRoute: typeof GarcomComandaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/caixa/comanda/$id': {
+      id: '/caixa/comanda/$id'
+      path: '/caixa/comanda/$id'
+      fullPath: '/caixa/comanda/$id'
+      preLoaderRoute: typeof CaixaComandaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GarcomCardapioRoute: GarcomCardapioRoute,
+  GarcomMesasRoute: GarcomMesasRoute,
+  CaixaIndexRoute: CaixaIndexRoute,
+  CaixaComandaIdRoute: CaixaComandaIdRoute,
+  GarcomComandaIdRoute: GarcomComandaIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
