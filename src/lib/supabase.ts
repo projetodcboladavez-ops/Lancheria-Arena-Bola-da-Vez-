@@ -6,7 +6,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const isConfigured = Boolean(supabaseUrl && supabaseAnonKey && !supabaseUrl.includes('placeholder'));
 
 if (!isConfigured) {
-  console.warn('Supabase URL or Anon Key is missing. Please connect Supabase in the Lovable Integrations tab.');
+  console.warn('⚠️ Supabase não configurado. Adicione VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas configurações do projeto.');
 }
 
 export const supabase = isConfigured 
