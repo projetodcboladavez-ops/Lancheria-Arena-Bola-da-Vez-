@@ -88,7 +88,7 @@ export function SupabaseDiagnostic() {
         </Button>
       </div>
       
-      {status === 'error' && (
+      {status === 'error' && !window.location.hostname.includes('lovableproject.com') && (
         <div className="bg-destructive text-white text-[10px] text-center py-1 font-bold animate-pulse flex flex-col items-center gap-1">
           <span>SISTEMA EM MODO DEMO: SUPABASE NÃO CONFIGURADO</span>
           <span className="opacity-80 font-normal">
