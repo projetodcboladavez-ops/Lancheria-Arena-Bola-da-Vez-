@@ -74,13 +74,16 @@ function ComandaDetailComponent() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
-      <header className="bg-primary p-4 text-white flex items-center gap-4 sticky top-0 z-10 shadow-md">
-        <Button variant="ghost" size="icon" className="text-white" onClick={() => navigate({ to: '/garcom/mesas' })}>
+      <header className="bg-primary p-4 text-white flex items-center gap-4 sticky top-0 z-20 shadow-lg">
+        <Button variant="ghost" size="icon" className="text-white hover:bg-white/10" onClick={() => navigate({ to: '/garcom/mesas' })}>
           <ChevronLeft className="h-6 w-6" />
         </Button>
-        <div>
-          <h1 className="text-xl font-bold uppercase tracking-tight">Comanda #{comanda.numero}</h1>
-          <p className="text-xs opacity-80">Mesa {comanda.mesa?.numero} • {user?.nome}</p>
+        <div className="flex items-center gap-3">
+          <div className="bg-black text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-black border border-white/20">8</div>
+          <div>
+            <h1 className="text-lg font-black uppercase tracking-tighter leading-none">Comanda #{comanda.numero}</h1>
+            <p className="text-[10px] font-bold opacity-70 uppercase mt-1">Mesa {comanda.mesa?.numero} • {user?.nome}</p>
+          </div>
         </div>
       </header>
 

@@ -91,11 +91,14 @@ function CaixaDashboardComponent() {
     <div className="min-h-screen bg-gray-50 pb-20">
       <header className="bg-primary p-6 text-white shadow-lg sticky top-0 z-10">
         <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight uppercase">Caixa Central</h1>
-            <p className="text-sm opacity-80 flex items-center gap-1">
-              <User className="h-3 w-3" /> Operador: {user?.nome}
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="bg-black text-white rounded-full w-10 h-10 flex items-center justify-center text-xl font-black border-2 border-white/20 shadow-lg">8</div>
+            <div>
+              <h1 className="text-2xl font-black tracking-tighter uppercase leading-none">Caixa Central</h1>
+              <p className="text-[10px] font-bold opacity-70 uppercase flex items-center gap-1 mt-1">
+                <User className="h-3 w-3" /> Operador: {user?.nome}
+              </p>
+            </div>
           </div>
           <div className="flex gap-2">
             <Button variant="ghost" size="icon" className="hover:bg-white/10" onClick={fetchData}>

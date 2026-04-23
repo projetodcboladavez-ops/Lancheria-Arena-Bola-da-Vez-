@@ -62,8 +62,11 @@ function LoginComponent() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-primary">ARENA BOLA DA VEZ</CardTitle>
-          <CardDescription>SISTEMA DE COMANDAS (MVP 1)</CardDescription>
+          <CardTitle className="text-3xl font-black text-primary tracking-tighter flex items-center justify-center gap-3">
+            <div className="bg-black text-white rounded-full w-10 h-10 flex items-center justify-center text-xl shadow-lg border-2 border-primary">8</div>
+            ARENA BOLA DA VEZ
+          </CardTitle>
+          <CardDescription className="font-bold tracking-widest text-xs opacity-60">SISTEMA DE COMANDAS</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-center text-sm font-medium text-gray-500">Selecione seu usuário para entrar</p>
