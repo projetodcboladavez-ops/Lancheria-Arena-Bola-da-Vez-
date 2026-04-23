@@ -12,45 +12,26 @@ export const Route = createFileRoute('/')({
 });
 
 function LoginComponent() {
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<User[]>([
+    { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
+    { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
+    { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
+  ]);
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchUsers() {
-      console.log('LoginComponent: Fetching users...');
       const url = import.meta.env.VITE_SUPABASE_URL;
-      console.log('LoginComponent: VITE_SUPABASE_URL:', url);
-
-      // If using placeholders or missing URL, use mocks immediately
-      if (!url || url.includes('placeholder')) {
-        console.log('LoginComponent: Using mock users');
-        setUsers([
-          { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
-          { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
-          { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
-        ]);
-        setLoading(false);
-        return;
-      }
+      if (!url || url.includes('placeholder')) return;
 
       try {
-        console.log('LoginComponent: Fetching from Supabase...');
         const { data, error } = await supabase.from('users').select('*');
-        if (error) {
-          console.error('LoginComponent: Supabase error:', error);
-          throw error;
-        }
-        console.log('LoginComponent: Fetched users:', data);
-        setUsers(data || []);
+        if (error) throw error;
+        if (data && data.length > 0) setUsers(data);
       } catch (error) {
-        console.error('LoginComponent: Error fetching users:', error);
-        setUsers([
-          { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
-          { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
-          { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
-        ]);
+        console.error('Error fetching users:', error);
       } finally {
         setLoading(false);
       }
