@@ -87,7 +87,11 @@ function LoginComponent() {
                     <div className="font-bold">{u.nome}</div>
                     <div className="text-xs text-gray-400 capitalize">{u.tipo}</div>
                   </div>
-                  <div className={`h-3 w-3 rounded-full ${u.tipo === 'caixa' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
+                  <div className={`h-3 w-3 rounded-full ${
+                    u.tipo === 'caixa' ? 'bg-blue-500' : 
+                    u.tipo === 'admin' ? 'bg-purple-500' : 
+                    'bg-green-500'
+                  }`}></div>
                 </Button>
               ))}
               {users.length === 0 && !loading && (
