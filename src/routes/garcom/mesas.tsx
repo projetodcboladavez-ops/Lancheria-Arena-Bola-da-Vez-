@@ -1,0 +1,146 @@
+import { useState, useEffect, useCallback } from 'react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { supabase } from '../../lib/supabase';
+import { Mesa, Comanda } from '../../types/database';
+import { useAuth } from '../../hooks/useAuth';
+import { useRealtimeSubscription } from '../../hooks/useRealtime';
+import { Card, CardContent } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { toast } from 'sonner';
+import { LogOut, RefreshCcw } from 'lucide-react';
+
+export const Route = createFileRoute('/garcom/mesas')({
+  component: MesasComponent,
+});
+
+function MesasComponent() {
+  const [mesas, setMesas] = useState<Mesa[]>([]);
+  const [comandasAbertas, setComandasAbertas] = useState<Comanda[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const fetchData = useCallback(async () => {
+    try {
+      const [mesasRes, comandasRes] = await Promise.all([
+        supabase.from('mesas').select('*').order('numero'),
+        supabase.from('comandas').select('*').eq('status', 'aberta')
+      ]);
+
+      if (mesasRes.error) throw mesasRes.error;
+      if (comandasRes.error) throw comandasRes.error;
+
+      setMesas(mesasRes.data || []);
+      setComandasAbertas(comandasRes.data || []);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      toast.error('Erro ao carregar mesas');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // Realtime updates
+  useRealtimeSubscription('mesas', fetchData);
+  useRealtimeSubscription('comandas', fetchData);
+
+  const handleMesaClick = async (mesa: Mesa) => {
+    const comandaAberta = comandasAbertas.find(c => c.mesa_id === mesa.id);
+
+    if (comandaAberta) {
+      navigate({ to: '/garcom/comanda/$id', params: { id: comandaAberta.id } });
+    } else {
+      // Criar nova comanda
+      try {
+        const { data, error } = await supabase
+          .from('comandas')
+          .insert({
+            numero: Math.floor(1000 + Math.random() * 9000), // Número aleatório para a comanda
+            mesa_id: mesa.id,
+            status: 'aberta',
+            data_abertura: new Date().toISOString()
+          })
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        // Atualizar status da mesa para ocupada
+        await supabase.from('mesas').update({ status: 'ocupada' }).eq('id', mesa.id);
+
+        toast.success(`Mesa ${mesa.numero} aberta!`);
+        navigate({ to: '/garcom/comanda/$id', params: { id: data.id } });
+      } catch (error) {
+        console.error('Error creating command:', error);
+        toast.error('Erro ao abrir comanda');
+      }
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate({ to: '/' });
+  };
+
+  if (loading) {
+    return <div className="flex h-screen items-center justify-center">Carregando...</div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-20">
+      <header className="bg-primary p-4 text-white flex justify-between items-center shadow-md">
+        <div>
+          <h1 className="text-xl font-bold">Mesas</h1>
+          <p className="text-xs opacity-80">Garçom: {user?.nome}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="ghost" size="icon" onClick={fetchData}>
+            <RefreshCcw className="h-5 w-5" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={handleLogout}>
+            <LogOut className="h-5 w-5" />
+          </Button>
+        </div>
+      </header>
+
+      <main className="p-4">
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+          {mesas.map((mesa) => {
+            const isOcupada = comandasAbertas.some(c => c.mesa_id === mesa.id);
+            return (
+              <Card 
+                key={mesa.id}
+                className={`cursor-pointer transition-all active:scale-95 border-2 ${
+                  isOcupada ? 'border-destructive bg-destructive/10' : 'border-green-500 bg-green-50'
+                }`}
+                onClick={() => handleMesaClick(mesa)}
+              >
+                <CardContent className="p-4 flex flex-col items-center justify-center">
+                  <span className={`text-2xl font-black ${isOcupada ? 'text-destructive' : 'text-green-600'}`}>
+                    {mesa.numero}
+                  </span>
+                  <span className="text-[10px] uppercase font-bold text-gray-400 mt-1">
+                    {isOcupada ? 'Ocupada' : 'Livre'}
+                  </span>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </main>
+
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-3 flex justify-around">
+        <Button variant="ghost" className="flex flex-col h-auto py-2 gap-1 text-primary">
+          <div className="bg-primary/10 p-2 rounded-full">
+            <RefreshCcw className="h-6 w-6" />
+          </div>
+          <span className="text-[10px] font-bold">ATUALIZAR</span>
+        </Button>
+      </div>
+    </div>
+  );
+}
