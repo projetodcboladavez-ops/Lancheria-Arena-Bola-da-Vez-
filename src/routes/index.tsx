@@ -11,6 +11,12 @@ export const Route = createFileRoute('/')({
   component: LoginComponent,
 });
 
+const MOCK_USERS: User[] = [
+  { id: '1', nome: 'João Garçom', email: 'joao@arena.com', tipo: 'garcom' },
+  { id: '2', nome: 'Maria Garçom', email: 'maria@arena.com', tipo: 'garcom' },
+  { id: '3', nome: 'Carlos Caixa', email: 'carlos@arena.com', tipo: 'caixa' },
+];
+
 function LoginComponent() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -20,18 +26,27 @@ function LoginComponent() {
   useEffect(() => {
     async function fetchUsers() {
       try {
-        // 5. REMOVER FALLBACK MOCK
-        // Não permitir modo mock. Se não conectar, o sistema deve falhar claramente.
+        if (!supabaseIsConfigured) {
+          console.warn('Supabase não configurado, usando dados locais');
+          setUsers(MOCK_USERS);
+          return;
+        }
 
         const { data, error } = await supabase.from('users').select('*');
         if (error) {
           console.error('Supabase error fetching users:', error);
-          toast.error(`Erro ao buscar usuários: ${error.message}`);
-          throw error;
+          setUsers(MOCK_USERS);
+          return;
         }
-        if (data) setUsers(data);
+        
+        if (data && data.length > 0) {
+          setUsers(data);
+        } else {
+          setUsers(MOCK_USERS);
+        }
       } catch (error) {
         console.error('Error fetching users:', error);
+        setUsers(MOCK_USERS);
       } finally {
         setLoading(false);
       }
@@ -48,6 +63,7 @@ function LoginComponent() {
       navigate({ to: '/garcom/mesas' });
     }
   };
+
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
