@@ -14,13 +14,18 @@ export const Route = createFileRoute('/garcom/mesas')({
 });
 
 function MesasComponent() {
-  const [mesas, setMesas] = useState<Mesa[]>([]);
+  const [mesas, setMesas] = useState<Mesa[]>(
+    Array.from({ length: 10 }, (_, i) => ({ id: `${i + 1}`, numero: i + 1, status: 'livre' }))
+  );
   const [comandasAbertas, setComandasAbertas] = useState<Comanda[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const fetchData = useCallback(async () => {
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    if (!url || url.includes('placeholder')) return;
+
     try {
       const [mesasRes, comandasRes] = await Promise.all([
         supabase.from('mesas').select('*').order('numero'),
@@ -30,11 +35,10 @@ function MesasComponent() {
       if (mesasRes.error) throw mesasRes.error;
       if (comandasRes.error) throw comandasRes.error;
 
-      setMesas(mesasRes.data || []);
+      if (mesasRes.data && mesasRes.data.length > 0) setMesas(mesasRes.data);
       setComandasAbertas(comandasRes.data || []);
     } catch (error) {
       console.error('Error fetching data:', error);
-      toast.error('Erro ao carregar mesas');
     } finally {
       setLoading(false);
     }

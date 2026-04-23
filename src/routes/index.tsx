@@ -12,35 +12,26 @@ export const Route = createFileRoute('/')({
 });
 
 function LoginComponent() {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<User[]>([
+    { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
+    { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
+    { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
+  ]);
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchUsers() {
-      // If using placeholders, use mocks immediately
-      if (!import.meta.env.VITE_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL.includes('placeholder')) {
-        setUsers([
-          { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
-          { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
-          { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
-        ]);
-        setLoading(false);
-        return;
-      }
+      const url = import.meta.env.VITE_SUPABASE_URL;
+      if (!url || url.includes('placeholder')) return;
 
       try {
         const { data, error } = await supabase.from('users').select('*');
         if (error) throw error;
-        setUsers(data || []);
+        if (data && data.length > 0) setUsers(data);
       } catch (error) {
         console.error('Error fetching users:', error);
-        setUsers([
-          { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
-          { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
-          { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
-        ]);
       } finally {
         setLoading(false);
       }
@@ -90,6 +81,9 @@ function LoginComponent() {
                   <div className={`h-3 w-3 rounded-full ${u.tipo === 'caixa' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
                 </Button>
               ))}
+              {users.length === 0 && (
+                <p className="text-center text-sm text-gray-400">Nenhum usuário encontrado</p>
+              )}
             </div>
           )}
         </CardContent>
