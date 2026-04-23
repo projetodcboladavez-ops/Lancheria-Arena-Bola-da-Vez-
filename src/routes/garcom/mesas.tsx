@@ -22,11 +22,22 @@ function MesasComponent() {
 
   const fetchData = useCallback(async () => {
     try {
+      if (!supabaseIsConfigured) {
+        console.warn('Usando dados mockados (Supabase não configurado)');
+        setMesas([
+          { id: '1', numero: 1, status: 'livre' },
+          { id: '2', numero: 2, status: 'livre' },
+          { id: '3', numero: 3, status: 'livre' },
+          { id: '4', numero: 4, status: 'livre' },
+          { id: '5', numero: 5, status: 'livre' },
+        ]);
+        return;
+      }
+      
       setLoading(true);
       
-      // Criamos um timeout para não travar a UI se a rede ou o Supabase falharem
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const timeoutId = setTimeout(() => controller.abort(), 3000);
 
       const [mesasRes, comandasRes] = await Promise.all([
         supabase.from('mesas').select('*').order('numero').abortSignal(controller.signal),
