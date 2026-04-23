@@ -37,9 +37,14 @@ export const Route = createRootRoute({
       { title: "Arena Bola da Vez - Gestão" },
       { name: "description", content: "Sistema de gestão de comandas Arena Bola da Vez" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Arena Bola da Vez" },
-      { property: "og:description", content: "Gestão de comandas" },
+      { property: "og:title", content: "Arena Bola da Vez - Gestão" },
+      { property: "og:description", content: "Sistema de gestão de comandas Arena Bola da Vez" },
       { property: "og:type", content: "website" },
+      { name: "twitter:title", content: "Arena Bola da Vez - Gestão" },
+      { name: "twitter:description", content: "Sistema de gestão de comandas Arena Bola da Vez" },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/cf5fd5b9-c286-4748-a7cb-f90733dc1d5f/id-preview-f224dd19--b1ad673b-2ae0-40bd-8944-24aa33fd83c6.lovable.app-1776919132224.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/cf5fd5b9-c286-4748-a7cb-f90733dc1d5f/id-preview-f224dd19--b1ad673b-2ae0-40bd-8944-24aa33fd83c6.lovable.app-1776919132224.png" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       {
