@@ -196,7 +196,6 @@ function CaixaComandaDetailComponent() {
               className="h-16 justify-start gap-4 text-lg font-bold border-2 rounded-2xl hover:bg-primary/5 hover:border-primary"
               onClick={() => handleFinalizarPagamento('cartao')}
               disabled={processing}
-            }
             >
               <div className="bg-purple-100 p-2 rounded-xl text-purple-600">
                 <CreditCard className="h-6 w-6" />
