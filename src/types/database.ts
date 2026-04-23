@@ -10,7 +10,7 @@ export interface User {
 export interface Mesa {
   id: string;
   numero: number;
-  status: 'livre' | 'ocupada';
+  status: 'livre' | 'ocupada' | 'reservada';
 }
 
 export interface Comanda {

@@ -37,10 +37,10 @@ function LoginComponent() {
       if (error) throw error;
 
       if (data.user) {
-        // Buscar perfil na tabela users
+        // Buscar perfil na tabela profiles (tem id, nome, email, tipo)
         const { data: profile, error: profileError } = await supabase
-          .from('users')
-          .select('*')
+          .from('profiles')
+          .select('id, nome, email, tipo')
           .eq('id', data.user.id)
           .single();
 

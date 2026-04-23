@@ -90,8 +90,7 @@ function CardapioComponent() {
         .from('pedidos')
         .insert({
           comanda_id: comandaId,
-          garcom_id: user?.id,
-          created_at: new Date().toISOString()
+          garcom_id: user?.id
         })
         .select()
         .single();

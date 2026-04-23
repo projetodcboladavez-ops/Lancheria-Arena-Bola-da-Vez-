@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { supabase, supabaseIsConfigured } from '../../lib/supabase';
+import { supabase } from '../../lib/supabase';
 import { Mesa, Comanda } from '../../types/database';
 import { useAuth } from '../../hooks/useAuth';
 import { useRealtimeSubscription } from '../../hooks/useRealtime';
@@ -20,55 +20,34 @@ function MesasComponent() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  // Proteção de rota
+  useEffect(() => {
+    if (!user) {
+      navigate({ to: '/' });
+    }
+  }, [user, navigate]);
+
   const fetchData = useCallback(async () => {
     try {
-      if (!supabaseIsConfigured) {
-        console.warn('Usando dados mockados (Supabase não configurado)');
-        setMesas([
-          { id: '1', numero: 1, status: 'livre' },
-          { id: '2', numero: 2, status: 'livre' },
-          { id: '3', numero: 3, status: 'livre' },
-          { id: '4', numero: 4, status: 'livre' },
-          { id: '5', numero: 5, status: 'livre' },
-        ]);
-        return;
-      }
-      
       setLoading(true);
-      
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3000);
 
       const [mesasRes, comandasRes] = await Promise.all([
-        supabase.from('mesas').select('*').order('numero').abortSignal(controller.signal),
-        supabase.from('comandas').select('*').eq('status', 'aberta').abortSignal(controller.signal)
+        supabase.from('mesas').select('*').order('numero'),
+        supabase.from('comandas').select('*').eq('status', 'aberta')
       ]);
-
-      clearTimeout(timeoutId);
 
       if (mesasRes.error) throw mesasRes.error;
       if (comandasRes.error) throw comandasRes.error;
 
-      if (mesasRes.data) setMesas(mesasRes.data);
+      setMesas(mesasRes.data || []);
       setComandasAbertas(comandasRes.data || []);
     } catch (error: any) {
       console.error('Error fetching data:', error);
-      
-      // Se falhar e estivermos sem configuração real, mantemos o estado mas paramos o loading
       toast.error(`Erro de conexão: ${error.message || 'Verifique sua configuração do Supabase'}`);
-      
-      // Fallback para mock se o banco estiver vazio ou falhar
-      if (mesas.length === 0) {
-        setMesas([
-          { id: '1', numero: 1, status: 'livre' },
-          { id: '2', numero: 2, status: 'livre' },
-          { id: '3', numero: 3, status: 'livre' },
-        ]);
-      }
     } finally {
       setLoading(false);
     }
-  }, [mesas.length]);
+  }, []);
 
   useEffect(() => {
     fetchData();
@@ -101,10 +80,8 @@ function MesasComponent() {
         const { data: novaComanda, error: insertError } = await supabase
           .from('comandas')
           .insert({
-            numero: Math.floor(1000 + Math.random() * 9000),
             mesa_id: mesa.id,
-            status: 'aberta',
-            data_abertura: new Date().toISOString()
+            status: 'aberta'
           })
           .select()
           .single();

@@ -22,10 +22,17 @@ function CaixaDashboardComponent() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  // Proteção de rota
+  useEffect(() => {
+    if (!user) {
+      navigate({ to: '/' });
+    }
+  }, [user, navigate]);
+
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      
+
       const { data, error } = await supabase
         .from('comandas')
         .select(`
@@ -39,8 +46,7 @@ function CaixaDashboardComponent() {
           )
         `)
         .eq('status', 'aberta')
-        .order('data_abertura', { ascending: false })
-        .abortSignal(AbortSignal.timeout(5000));
+        .order('data_abertura', { ascending: false });
 
       if (error) throw error;
 
@@ -56,17 +62,10 @@ function CaixaDashboardComponent() {
     } catch (error: any) {
       console.error('Error fetching data:', error);
       toast.error(`Erro: ${error.message || 'Verifique sua conexão com o Supabase'}`);
-      
-      // Fallback para evitar tela vazia se falhar totalmente
-      if (comandas.length === 0) {
-        setComandas([]);
-        setFilteredComandas([]);
-      }
-      setLoading(false); // Ensure loading stops even on error
     } finally {
       setLoading(false);
     }
-  }, [comandas.length]);
+  }, []);
 
   useEffect(() => {
     fetchData();

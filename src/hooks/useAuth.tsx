@@ -23,10 +23,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Subscreve a mudanças na autenticação do Supabase
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
-        // Se houver uma sessão, busca o perfil do usuário na tabela 'users' ou similar
+        // Busca o perfil do usuário na tabela profiles (tem id, nome, email, tipo)
         const { data: profile } = await supabase
-          .from('users')
-          .select('*')
+          .from('profiles')
+          .select('id, nome, email, tipo')
           .eq('id', session.user.id)
           .single();
         

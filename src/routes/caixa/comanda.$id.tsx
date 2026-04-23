@@ -41,13 +41,27 @@ function CaixaComandaDetailComponent() {
       if (comandaError) throw comandaError;
       setComanda(comandaData);
 
-      const { data: itensData, error: itensError } = await supabase
-        .from('itens_pedido')
-        .select('*, produto:produtos(*), pedido:pedidos!inner(*)')
-        .eq('pedido.comanda_id', id);
+      // Busca IDs dos pedidos desta comanda
+      const { data: pedidosData, error: pedidosError } = await supabase
+        .from('pedidos')
+        .select('id')
+        .eq('comanda_id', id);
 
-      if (itensError) throw itensError;
-      setItens(itensData || []);
+      if (pedidosError) throw pedidosError;
+
+      const pedidoIds = (pedidosData || []).map((p: any) => p.id);
+
+      if (pedidoIds.length > 0) {
+        const { data: itensData, error: itensError } = await supabase
+          .from('itens_pedido')
+          .select('*, produto:produtos(*)')
+          .in('pedido_id', pedidoIds);
+
+        if (itensError) throw itensError;
+        setItens(itensData || []);
+      } else {
+        setItens([]);
+      }
     } catch (error) {
       console.error('Error fetching command details:', error);
       toast.error('Erro ao carregar detalhes');

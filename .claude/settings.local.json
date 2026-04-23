@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(chmod +x analyze-project.sh)",
+      "Bash(bash analyze-project.sh)",
+      "Bash(ls -d src/*/)",
+      "Bash(git add:*)"
+    ]
+  }
+}
