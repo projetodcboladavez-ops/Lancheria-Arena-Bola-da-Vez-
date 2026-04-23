@@ -18,41 +18,24 @@ const MOCK_USERS: User[] = [
 ];
 
 function LoginComponent() {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<User[]>(MOCK_USERS);
+  const [loading, setLoading] = useState(false); // Start with false and users loaded to avoid hang
   const { login } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchUsers() {
-      console.log('Iniciando busca de usuários...');
+      if (!supabaseIsConfigured) return;
+      
       try {
-        if (!supabaseIsConfigured) {
-          console.warn('Supabase não configurado, usando dados locais');
-          setUsers(MOCK_USERS);
-          setLoading(false);
-          return;
-        }
-
-        // Timeout de 3 segundos para a busca
-        const fetchPromise = supabase.from('users').select('*');
-        const timeoutPromise = new Promise((_, reject) => 
-          setTimeout(() => reject(new Error("Timeout")), 3000)
-        );
-
-        const { data, error }: any = await Promise.race([fetchPromise, timeoutPromise]);
-        
-        if (error) {
-          console.error('Supabase error:', error);
-          setUsers(MOCK_USERS);
-        } else if (data && data.length > 0) {
+        setLoading(true);
+        const { data, error } = await supabase.from('users').select('*').limit(50);
+        if (error) throw error;
+        if (data && data.length > 0) {
           setUsers(data);
-        } else {
-          setUsers(MOCK_USERS);
         }
       } catch (error) {
-        console.error('Erro ao buscar usuários, usando mock:', error);
-        setUsers(MOCK_USERS);
+        console.error('Erro ao buscar usuários do Supabase:', error);
       } finally {
         setLoading(false);
       }
@@ -70,7 +53,6 @@ function LoginComponent() {
     }
   };
 
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
       <Card className="w-full max-w-md">
@@ -83,7 +65,7 @@ function LoginComponent() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-center text-sm font-medium text-gray-500">Selecione seu usuário para entrar</p>
-          {loading ? (
+          {loading && users.length === 0 ? (
             <div className="flex justify-center py-8">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
             </div>
@@ -103,7 +85,7 @@ function LoginComponent() {
                   <div className={`h-3 w-3 rounded-full ${u.tipo === 'caixa' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
                 </Button>
               ))}
-              {users.length === 0 && (
+              {users.length === 0 && !loading && (
                 <p className="text-center text-sm text-gray-400">Nenhum usuário encontrado</p>
               )}
             </div>
