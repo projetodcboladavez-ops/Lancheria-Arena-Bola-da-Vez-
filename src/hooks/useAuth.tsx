@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '../types/database';
+import { supabase } from '../lib/supabase';
 
 interface AuthContextType {
   user: User | null;
@@ -13,10 +14,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
+    // Tenta carregar do localStorage primeiro
     const savedUser = localStorage.getItem('arena_user');
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
+
+    // Subscreve a mudanças na autenticação do Supabase
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        // Se houver uma sessão, busca o perfil do usuário na tabela 'users' ou similar
+        const { data: profile } = await supabase
+          .from('users')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+        
+        if (profile) {
+          const userData = profile as User;
+          setUser(userData);
+          localStorage.setItem('arena_user', JSON.stringify(userData));
+        }
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null);
+        localStorage.removeItem('arena_user');
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   const login = (newUser: User) => {
@@ -24,7 +51,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('arena_user', JSON.stringify(newUser));
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
     localStorage.removeItem('arena_user');
   };
