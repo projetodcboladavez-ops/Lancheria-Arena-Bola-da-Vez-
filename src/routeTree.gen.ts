@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GarcomMesasRouteImport } from './routes/garcom/mesas'
+import { Route as GarcomComandaIdRouteImport } from './routes/garcom/comanda.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const GarcomMesasRoute = GarcomMesasRouteImport.update({
   path: '/garcom/mesas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GarcomComandaIdRoute = GarcomComandaIdRouteImport.update({
+  id: '/garcom/comanda/$id',
+  path: '/garcom/comanda/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/garcom/mesas': typeof GarcomMesasRoute
+  '/garcom/comanda/$id': typeof GarcomComandaIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/garcom/mesas': typeof GarcomMesasRoute
+  '/garcom/comanda/$id': typeof GarcomComandaIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/garcom/mesas': typeof GarcomMesasRoute
+  '/garcom/comanda/$id': typeof GarcomComandaIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/garcom/mesas'
+  fullPaths: '/' | '/garcom/mesas' | '/garcom/comanda/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/garcom/mesas'
-  id: '__root__' | '/' | '/garcom/mesas'
+  to: '/' | '/garcom/mesas' | '/garcom/comanda/$id'
+  id: '__root__' | '/' | '/garcom/mesas' | '/garcom/comanda/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   GarcomMesasRoute: typeof GarcomMesasRoute
+  GarcomComandaIdRoute: typeof GarcomComandaIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GarcomMesasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/garcom/comanda/$id': {
+      id: '/garcom/comanda/$id'
+      path: '/garcom/comanda/$id'
+      fullPath: '/garcom/comanda/$id'
+      preLoaderRoute: typeof GarcomComandaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   GarcomMesasRoute: GarcomMesasRoute,
+  GarcomComandaIdRoute: GarcomComandaIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
