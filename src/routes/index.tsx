@@ -1,26 +1,89 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useState, useEffect } from 'react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { supabase } from '../lib/supabase';
+import { User } from '../types/database';
+import { useAuth } from '../hooks/useAuth';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
+import { toast } from 'sonner';
 
-export const Route = createFileRoute("/")({
-  component: Index,
+export const Route = createFileRoute('/')({
+  component: LoginComponent,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function LoginComponent() {
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    async function fetchUsers() {
+      try {
+        const { data, error } = await supabase.from('users').select('*');
+        if (error) throw error;
+        setUsers(data || []);
+      } catch (error) {
+        console.error('Error fetching users:', error);
+        // Provide mocks if DB fails or is empty
+        setUsers([
+          { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
+          { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
+          { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
+        ]);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchUsers();
+  }, []);
+
+  const handleLogin = (user: User) => {
+    login(user);
+    toast.success(`Bem-vindo, ${user.nome}!`);
+    if (user.tipo === 'caixa') {
+      navigate({ to: '/caixa' });
+    } else {
+      navigate({ to: '/garcom/mesas' });
+    }
+  };
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold text-primary">ARENA BOLA DA VEZ</CardTitle>
+          <CardDescription>SISTEMA DE COMANDAS (MVP 1)</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-center text-sm font-medium text-gray-500">Selecione seu usuário para entrar</p>
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              {users.map((u) => (
+                <Button
+                  key={u.id}
+                  variant="outline"
+                  className="h-16 justify-between px-6 text-lg"
+                  onClick={() => handleLogin(u)}
+                >
+                  <div className="text-left">
+                    <div className="font-bold">{u.nome}</div>
+                    <div className="text-xs text-gray-400 capitalize">{u.tipo}</div>
+                  </div>
+                  <div className={`h-3 w-3 rounded-full ${u.tipo === 'caixa' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
+                </Button>
+              ))}
+            </div>
+          )}
+        </CardContent>
+        <CardFooter className="justify-center text-xs text-gray-400">
+          v1.0.0 - Arena Bola da Vez
+        </CardFooter>
+      </Card>
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }
