@@ -1,7 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.SUPABASE_ANON_KEY;
+
+console.log("Supabase URL:", supabaseUrl ? "Present" : "Missing");
+console.log("Supabase Key:", supabaseAnonKey ? "Present" : "Missing");
 
 // 1. VALIDAÇÃO DAS VARIÁVEIS
 if (!supabaseUrl || !supabaseAnonKey || supabaseUrl.includes('placeholder')) {

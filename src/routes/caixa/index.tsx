@@ -24,7 +24,8 @@ function CaixaDashboardComponent() {
 
   const fetchData = useCallback(async () => {
     try {
-      // Fetch open commands with mesa and items to calculate total
+      setLoading(true);
+      
       const { data, error } = await supabase
         .from('comandas')
         .select(`
@@ -38,7 +39,8 @@ function CaixaDashboardComponent() {
           )
         `)
         .eq('status', 'aberta')
-        .order('data_abertura', { ascending: false });
+        .order('data_abertura', { ascending: false })
+        .abortSignal(AbortSignal.timeout(5000));
 
       if (error) throw error;
 
@@ -51,13 +53,19 @@ function CaixaDashboardComponent() {
 
       setComandas(formattedData);
       setFilteredComandas(formattedData);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching data:', error);
-      toast.error('Erro ao carregar comandas');
+      toast.error(`Erro: ${error.message || 'Verifique sua conexão com o Supabase'}`);
+      
+      // Fallback para evitar tela vazia se falhar totalmente
+      if (comandas.length === 0) {
+        setComandas([]);
+        setFilteredComandas([]);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [comandas.length]);
 
   useEffect(() => {
     fetchData();
