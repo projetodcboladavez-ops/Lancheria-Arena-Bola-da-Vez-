@@ -1,6 +1,8 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "../hooks/useAuth";
-import { Toaster } from "sonner";
+import { Toaster, toast } from "sonner";
+import { useEffect } from "react";
+import { supabase } from "../lib/supabase";
 
 import appCss from "../styles.css?url";
 
@@ -67,6 +69,16 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    if (!url || url.includes('placeholder')) {
+      toast.error('Supabase URL or Anon Key is missing. Please connect Supabase in the Lovable Integrations tab.', {
+        duration: Infinity,
+        position: 'top-center',
+      });
+    }
+  }, []);
+
   return (
     <AuthProvider>
       <Outlet />

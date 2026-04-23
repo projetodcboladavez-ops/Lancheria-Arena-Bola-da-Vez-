@@ -20,6 +20,17 @@ function LoginComponent() {
   useEffect(() => {
     async function fetchUsers() {
       try {
+        const url = import.meta.env.VITE_SUPABASE_URL;
+        if (!url || url.includes('placeholder')) {
+          // Add dummy users for development/testing if Supabase is not configured
+          setUsers([
+            { id: '1', nome: 'Admin (Mock)', email: 'admin@mock.com', tipo: 'caixa' },
+            { id: '2', nome: 'Garçom (Mock)', email: 'garcom@mock.com', tipo: 'garcom' }
+          ]);
+          setLoading(false);
+          return;
+        }
+
         const { data, error } = await supabase.from('users').select('*');
         if (error) {
           console.error('Supabase error fetching users:', error);
