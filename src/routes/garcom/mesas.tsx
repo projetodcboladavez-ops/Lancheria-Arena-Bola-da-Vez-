@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { supabase } from '../../lib/supabase';
+import { supabase, supabaseIsConfigured } from '../../lib/supabase';
 import { Mesa, Comanda } from '../../types/database';
 import { useAuth } from '../../hooks/useAuth';
 import { useRealtimeSubscription } from '../../hooks/useRealtime';
