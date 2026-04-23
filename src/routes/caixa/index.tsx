@@ -176,6 +176,20 @@ function CaixaDashboardComponent() {
           </div>
         )}
       </main>
+
+      {/* Barra de resumo no rodapé */}
+      <div className="fixed bottom-0 left-0 right-0 bg-primary p-4 shadow-2xl flex justify-between items-center text-white border-t border-white/10">
+        <div>
+          <p className="text-[10px] font-black uppercase opacity-70 tracking-widest">Total em Aberto</p>
+          <h2 className="text-2xl font-black">R$ {comandas.reduce((acc, c) => acc + c.total, 0).toFixed(2)}</h2>
+        </div>
+        <div className="text-right">
+          <p className="text-[10px] font-black uppercase opacity-70 tracking-widest">{comandas.length} Comandas</p>
+          <Button variant="ghost" size="sm" onClick={fetchData} className="h-8 text-[10px] font-black border border-white/20 hover:bg-white/10 uppercase p-2 mt-1">
+            Sincronizar <RefreshCcw className="h-3 w-3 ml-1" />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
