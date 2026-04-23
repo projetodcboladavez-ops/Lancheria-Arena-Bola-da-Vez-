@@ -13,7 +13,7 @@ export const Route = createFileRoute('/')({
 
 function LoginComponent() {
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
