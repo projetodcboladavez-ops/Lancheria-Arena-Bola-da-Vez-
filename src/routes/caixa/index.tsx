@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { supabase } from '../../lib/supabase';
+import { supabase, supabaseIsConfigured } from '../../lib/supabase';
 import { Comanda, ItemPedido } from '../../types/database';
 import { useAuth } from '../../hooks/useAuth';
 import { useRealtimeSubscription } from '../../hooks/useRealtime';
@@ -24,6 +24,32 @@ function CaixaDashboardComponent() {
 
   const fetchData = useCallback(async () => {
     try {
+      if (!supabaseIsConfigured) {
+        const mockData = [
+          {
+            id: '1',
+            numero: 101,
+            mesa_id: 'm1',
+            status: 'aberta',
+            data_abertura: new Date().toISOString(),
+            mesa: { numero: 5 },
+            total: 125.50
+          },
+          {
+            id: '2',
+            numero: 102,
+            mesa_id: 'm2',
+            status: 'aberta',
+            data_abertura: new Date().toISOString(),
+            mesa: { numero: 8 },
+            total: 42.00
+          }
+        ];
+        setComandas(mockData as any);
+        setFilteredComandas(mockData as any);
+        setLoading(false);
+        return;
+      }
       // Fetch open commands with mesa and items to calculate total
       const { data, error } = await supabase
         .from('comandas')

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { supabase } from '../lib/supabase';
+import { supabase, supabaseIsConfigured } from '../lib/supabase';
 import { User } from '../types/database';
 import { useAuth } from '../hooks/useAuth';
 import { Button } from '../components/ui/button';
@@ -20,8 +20,7 @@ function LoginComponent() {
   useEffect(() => {
     async function fetchUsers() {
       try {
-        const url = import.meta.env.VITE_SUPABASE_URL;
-        if (!url || url.includes('placeholder')) {
+        if (!supabaseIsConfigured) {
           // Add dummy users for development/testing if Supabase is not configured
           setUsers([
             { id: '1', nome: 'Admin (Mock)', email: 'admin@mock.com', tipo: 'caixa' },
