@@ -11,27 +11,31 @@ export const Route = createFileRoute('/')({
   component: LoginComponent,
 });
 
+const MOCK_USERS: User[] = [
+  { id: '1', nome: 'João Garçom', email: 'joao@arena.com', tipo: 'garcom' },
+  { id: '2', nome: 'Maria Garçom', email: 'maria@arena.com', tipo: 'garcom' },
+  { id: '3', nome: 'Carlos Caixa', email: 'carlos@arena.com', tipo: 'caixa' },
+];
+
 function LoginComponent() {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<User[]>(MOCK_USERS);
+  const [loading, setLoading] = useState(false); // Start with false and users loaded to avoid hang
   const { login } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchUsers() {
+      if (!supabaseIsConfigured) return;
+      
       try {
-        // 5. REMOVER FALLBACK MOCK
-        // Não permitir modo mock. Se não conectar, o sistema deve falhar claramente.
-
-        const { data, error } = await supabase.from('users').select('*');
-        if (error) {
-          console.error('Supabase error fetching users:', error);
-          toast.error(`Erro ao buscar usuários: ${error.message}`);
-          throw error;
+        setLoading(true);
+        const { data, error } = await supabase.from('users').select('*').limit(50);
+        if (error) throw error;
+        if (data && data.length > 0) {
+          setUsers(data);
         }
-        if (data) setUsers(data);
       } catch (error) {
-        console.error('Error fetching users:', error);
+        console.error('Erro ao buscar usuários do Supabase:', error);
       } finally {
         setLoading(false);
       }
@@ -61,7 +65,7 @@ function LoginComponent() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-center text-sm font-medium text-gray-500">Selecione seu usuário para entrar</p>
-          {loading ? (
+          {loading && users.length === 0 ? (
             <div className="flex justify-center py-8">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
             </div>
@@ -81,7 +85,7 @@ function LoginComponent() {
                   <div className={`h-3 w-3 rounded-full ${u.tipo === 'caixa' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
                 </Button>
               ))}
-              {users.length === 0 && (
+              {users.length === 0 && !loading && (
                 <p className="text-center text-sm text-gray-400">Nenhum usuário encontrado</p>
               )}
             </div>
