@@ -22,29 +22,42 @@ function MesasComponent() {
 
   const fetchData = useCallback(async () => {
     try {
+      setLoading(true);
+      
+      // Criamos um timeout para não travar a UI se a rede ou o Supabase falharem
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+
       const [mesasRes, comandasRes] = await Promise.all([
-        supabase.from('mesas').select('*').order('numero'),
-        supabase.from('comandas').select('*').eq('status', 'aberta')
+        supabase.from('mesas').select('*').order('numero').abortSignal(controller.signal),
+        supabase.from('comandas').select('*').eq('status', 'aberta').abortSignal(controller.signal)
       ]);
 
-      if (mesasRes.error) {
-        console.error('Supabase error fetching mesas:', mesasRes.error);
-        throw mesasRes.error;
-      }
-      if (comandasRes.error) {
-        console.error('Supabase error fetching comandas:', comandasRes.error);
-        throw comandasRes.error;
-      }
+      clearTimeout(timeoutId);
+
+      if (mesasRes.error) throw mesasRes.error;
+      if (comandasRes.error) throw comandasRes.error;
 
       if (mesasRes.data) setMesas(mesasRes.data);
       setComandasAbertas(comandasRes.data || []);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching data:', error);
-      toast.error('Erro ao buscar dados do servidor');
+      
+      // Se falhar e estivermos sem configuração real, mantemos o estado mas paramos o loading
+      toast.error(`Erro de conexão: ${error.message || 'Verifique sua configuração do Supabase'}`);
+      
+      // Fallback para mock se o banco estiver vazio ou falhar
+      if (mesas.length === 0) {
+        setMesas([
+          { id: '1', numero: 1, status: 'livre' },
+          { id: '2', numero: 2, status: 'livre' },
+          { id: '3', numero: 3, status: 'livre' },
+        ]);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [mesas.length]);
 
   useEffect(() => {
     fetchData();
