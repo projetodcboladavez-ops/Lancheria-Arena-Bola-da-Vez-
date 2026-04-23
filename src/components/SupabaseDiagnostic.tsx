@@ -14,7 +14,7 @@ export function SupabaseDiagnostic() {
   }, []);
 
   const checkConnection = async () => {
-    const url = import.meta.env.VITE_SUPABASE_URL;
+    const url = import.meta.env.VITE_SUPABASE_URL || import.meta.env.SUPABASE_URL;
     if (!url || url.includes('placeholder')) {
       setStatus('error');
       setErrorMessage("Supabase não configurado");
