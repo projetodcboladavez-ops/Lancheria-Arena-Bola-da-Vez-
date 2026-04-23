@@ -12,11 +12,7 @@ export const Route = createFileRoute('/')({
 });
 
 function LoginComponent() {
-  const [users, setUsers] = useState<User[]>([
-    { id: '1', nome: 'João (Garçom)', email: 'joao@arena.com', tipo: 'garcom' },
-    { id: '2', nome: 'Maria (Garçom)', email: 'maria@arena.com', tipo: 'garcom' },
-    { id: '3', nome: 'Carlos (Caixa)', email: 'carlos@arena.com', tipo: 'caixa' },
-  ]);
+  const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
