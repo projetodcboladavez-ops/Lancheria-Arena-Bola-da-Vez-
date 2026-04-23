@@ -12,9 +12,11 @@ export const Route = createFileRoute('/')({
 });
 
 const MOCK_USERS: User[] = [
-  { id: '1', nome: 'João Garçom', email: 'joao@arena.com', tipo: 'garcom' },
-  { id: '2', nome: 'Maria Garçom', email: 'maria@arena.com', tipo: 'garcom' },
-  { id: '3', nome: 'Carlos Caixa', email: 'carlos@arena.com', tipo: 'caixa' },
+  { id: '1', nome: 'Garçom 1', email: 'garcom1@arena.com', tipo: 'garcom' },
+  { id: '2', nome: 'Garçom 2', email: 'garcom2@arena.com', tipo: 'garcom' },
+  { id: '3', nome: 'Garçom 3', email: 'garcom3@arena.com', tipo: 'garcom' },
+  { id: '4', nome: 'Caixa', email: 'caixa@arena.com', tipo: 'caixa' },
+  { id: '5', nome: 'Admin', email: 'admin@arena.com', tipo: 'admin' },
 ];
 
 function LoginComponent() {
@@ -47,6 +49,9 @@ function LoginComponent() {
     login(user);
     toast.success(`Bem-vindo, ${user.nome}!`);
     if (user.tipo === 'caixa') {
+      navigate({ to: '/caixa' });
+    } else if (user.tipo === 'admin') {
+      // Por enquanto admin vai para o caixa ou você pode criar uma rota admin
       navigate({ to: '/caixa' });
     } else {
       navigate({ to: '/garcom/mesas' });
@@ -82,7 +87,11 @@ function LoginComponent() {
                     <div className="font-bold">{u.nome}</div>
                     <div className="text-xs text-gray-400 capitalize">{u.tipo}</div>
                   </div>
-                  <div className={`h-3 w-3 rounded-full ${u.tipo === 'caixa' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
+                  <div className={`h-3 w-3 rounded-full ${
+                    u.tipo === 'caixa' ? 'bg-blue-500' : 
+                    u.tipo === 'admin' ? 'bg-purple-500' : 
+                    'bg-green-500'
+                  }`}></div>
                 </Button>
               ))}
               {users.length === 0 && !loading && (
