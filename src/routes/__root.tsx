@@ -71,7 +71,7 @@ function RootComponent() {
   // A validação detalhada agora é feita pelo SupabaseDiagnostic
   return (
     <AuthProvider>
-      <SupabaseDiagnostic />
+      {/* <SupabaseDiagnostic /> */}
       <Outlet />
       <Toaster position="top-center" richColors />
     </AuthProvider>
