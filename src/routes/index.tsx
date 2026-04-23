@@ -50,6 +50,9 @@ function LoginComponent() {
     toast.success(`Bem-vindo, ${user.nome}!`);
     if (user.tipo === 'caixa') {
       navigate({ to: '/caixa' });
+    } else if (user.tipo === 'admin') {
+      // Por enquanto admin vai para o caixa ou você pode criar uma rota admin
+      navigate({ to: '/caixa' });
     } else {
       navigate({ to: '/garcom/mesas' });
     }
