@@ -18,9 +18,7 @@ function LoginComponent() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    async function fetchUsers() {
-      const url = import.meta.env.VITE_SUPABASE_URL;
-      if (!url || url.includes('placeholder')) return;
+      setLoading(true);
 
       try {
         const { data, error } = await supabase.from('users').select('*');
