@@ -4,7 +4,9 @@
       "Bash(chmod +x analyze-project.sh)",
       "Bash(bash analyze-project.sh)",
       "Bash(ls -d src/*/)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
     ]
   }
 }

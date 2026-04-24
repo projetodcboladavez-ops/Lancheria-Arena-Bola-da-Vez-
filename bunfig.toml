@@ -1,2 +1,7 @@
+<<<<<<< HEAD
 [install]
 saveTextLockfile = false
+=======
+[install]
+saveTextLockfile = false
+>>>>>>> 57d151c298968df1d6c0bcdaf880c2edd2e34ea1
