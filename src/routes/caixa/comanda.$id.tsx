@@ -88,6 +88,7 @@ function CaixaComandaDetailComponent() {
           comanda_id: comanda.id,
           valor_total: total,
           forma_pagamento: formaPagamento,
+          caixa_id: user?.id,
           data_pagamento: new Date().toISOString()
         });
 

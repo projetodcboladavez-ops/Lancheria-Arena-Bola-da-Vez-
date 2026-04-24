@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { supabase } from '../../lib/supabase';
 import { Produto, ItemCarrinho } from '../../types/database';
@@ -65,55 +65,69 @@ function CardapioComponent() {
     fetchProdutos();
   }, []);
 
-  const categorias = Array.from(new Set(produtos.map((p) => p.categoria)));
-
-  const filteredProdutos = produtos.filter((p) => {
-    const term = searchTerm.toLowerCase();
-    const matchSearch =
-      !term ||
-      p.nome.toLowerCase().includes(term) ||
-      p.categoria.toLowerCase().includes(term);
-    const matchCategoria = !categoriaAtiva || p.categoria === categoriaAtiva;
-    return matchSearch && matchCategoria;
-  });
-
-  const categoriasVisiveis = Array.from(
-    new Set(filteredProdutos.map((p) => p.categoria))
+  const categorias = useMemo(
+    () => Array.from(new Set(produtos.map((p) => p.categoria))),
+    [produtos]
   );
 
-  const totalItens = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
-  const totalPreco = carrinho.reduce((acc, item) => {
-    const base = item.produto.desconto
-      ? item.produto.preco * (1 - item.produto.desconto / 100)
-      : item.produto.preco;
-    const extras = item.adicionais.reduce((a, ad) => a + ad.preco, 0);
-    return acc + (base + extras) * item.quantidade;
-  }, 0);
+  const filteredProdutos = useMemo(() => {
+    const term = searchTerm.toLowerCase();
+    return produtos.filter((p) => {
+      const matchSearch =
+        !term ||
+        p.nome.toLowerCase().includes(term) ||
+        p.categoria.toLowerCase().includes(term);
+      const matchCategoria = !categoriaAtiva || p.categoria === categoriaAtiva;
+      return matchSearch && matchCategoria;
+    });
+  }, [produtos, searchTerm, categoriaAtiva]);
 
-  const handleAdicionar = (produto: Produto) => {
+  const categoriasVisiveis = useMemo(
+    () => Array.from(new Set(filteredProdutos.map((p) => p.categoria))),
+    [filteredProdutos]
+  );
+
+  const totalItens = useMemo(
+    () => carrinho.reduce((acc, item) => acc + item.quantidade, 0),
+    [carrinho]
+  );
+
+  const totalPreco = useMemo(
+    () =>
+      carrinho.reduce((acc, item) => {
+        const base = item.produto.desconto
+          ? item.produto.preco * (1 - item.produto.desconto / 100)
+          : item.produto.preco;
+        const extras = item.adicionais.reduce((a, ad) => a + ad.preco, 0);
+        return acc + (base + extras) * item.quantidade;
+      }, 0),
+    [carrinho]
+  );
+
+  const handleAdicionar = useCallback((produto: Produto) => {
     setEditingItem(undefined);
     setModalProduto(produto);
-  };
+  }, []);
 
-  const handleEditar = (item: ItemCarrinho) => {
+  const handleEditar = useCallback((item: ItemCarrinho) => {
     setEditingItem(item);
     setModalProduto(item.produto);
     setCarrinhoOpen(false);
-  };
+  }, []);
 
-  const handleRemover = (id: string) => {
+  const handleRemover = useCallback((id: string) => {
     setCarrinho((prev) => prev.filter((item) => item.id !== id));
-  };
+  }, []);
 
-  const handleConfirmModal = (item: ItemCarrinho) => {
+  const handleConfirmModal = useCallback((item: ItemCarrinho) => {
     setCarrinho((prev) => {
       const idx = prev.findIndex((i) => i.id === item.id);
       if (idx >= 0) return prev.map((i) => (i.id === item.id ? item : i));
       return [...prev, item];
     });
-  };
+  }, []);
 
-  const handleEnviarPedido = async () => {
+  const handleEnviarPedido = useCallback(async () => {
     if (carrinho.length === 0) return;
     setSending(true);
     try {
@@ -158,7 +172,7 @@ function CardapioComponent() {
     } finally {
       setSending(false);
     }
-  };
+  }, [carrinho, comandaId, user?.id, navigate]);
 
   if (loading) {
     return (
@@ -170,7 +184,6 @@ function CardapioComponent() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
-      {/* Header */}
       <header className="bg-primary p-4 text-white flex items-center gap-4 sticky top-0 z-20 shadow-md">
         <Button
           variant="ghost"
@@ -185,7 +198,6 @@ function CardapioComponent() {
         <h1 className="text-xl font-bold uppercase tracking-tight flex-1">Cardápio</h1>
       </header>
 
-      {/* Search */}
       <div className="p-4 pb-0 bg-white border-b sticky top-[72px] z-10">
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -197,7 +209,6 @@ function CardapioComponent() {
           />
         </div>
 
-        {/* Category filter pills */}
         <div className="flex gap-2 overflow-x-auto pb-3 scrollbar-hide">
           <button
             onClick={() => setCategoriaAtiva('')}
@@ -225,7 +236,6 @@ function CardapioComponent() {
         </div>
       </div>
 
-      {/* Products */}
       <main className="p-4 space-y-6">
         {categoriasVisiveis.map((categoria) => (
           <div key={categoria} className="space-y-3">
@@ -253,7 +263,6 @@ function CardapioComponent() {
         )}
       </main>
 
-      {/* Product modal */}
       <ProductModal
         produto={modalProduto}
         open={!!modalProduto}
@@ -262,7 +271,6 @@ function CardapioComponent() {
         itemExistente={editingItem}
       />
 
-      {/* Cart sheet */}
       <Sheet open={carrinhoOpen} onOpenChange={setCarrinhoOpen}>
         <SheetContent side="bottom" className="rounded-t-2xl max-h-[80vh] flex flex-col p-0">
           <SheetHeader className="px-5 pt-5 pb-3 border-b">
@@ -303,7 +311,6 @@ function CardapioComponent() {
         </SheetContent>
       </Sheet>
 
-      {/* Sticky bottom bar */}
       {totalItens > 0 && (
         <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t shadow-xl z-20 animate-in slide-in-from-bottom duration-300">
           <div className="flex items-center gap-3">

@@ -3,14 +3,14 @@
 -- ==========================================
 
 -- Remover tudo em cascata
+DROP VIEW IF EXISTS public.users CASCADE;
+DROP TABLE IF EXISTS public.pagamentos CASCADE;
 DROP TABLE IF EXISTS public.itens_pedido CASCADE;
 DROP TABLE IF EXISTS public.pedidos CASCADE;
 DROP TABLE IF EXISTS public.produtos CASCADE;
 DROP TABLE IF EXISTS public.comandas CASCADE;
 DROP TABLE IF EXISTS public.mesas CASCADE;
-DROP TABLE IF EXISTS public.users CASCADE;
 DROP TABLE IF EXISTS public.profiles CASCADE;
-DROP VIEW IF EXISTS public.users CASCADE;
 
 -- ==========================================
 -- RECONSTRUIR SCHEMA CORRETO
@@ -98,6 +98,17 @@ CREATE TABLE public.itens_pedido (
   criado_em TIMESTAMP DEFAULT NOW()
 );
 
+-- TABELA: pagamentos
+CREATE TABLE public.pagamentos (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  comanda_id UUID REFERENCES public.comandas(id) ON DELETE CASCADE,
+  valor_total DECIMAL(10, 2) NOT NULL,
+  forma_pagamento TEXT NOT NULL CHECK (forma_pagamento IN ('dinheiro', 'credito', 'debito', 'pix', 'outra')),
+  caixa_id UUID REFERENCES auth.users(id),
+  data_pagamento TIMESTAMP DEFAULT NOW(),
+  criado_em TIMESTAMP DEFAULT NOW()
+);
+
 -- ==========================================
 -- TRIGGER: cria profile ao registrar usuário
 -- ==========================================
@@ -125,6 +136,79 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- ==========================================
+-- TRIGGER: atualiza total da comanda quando itens mudam
+-- ==========================================
+CREATE OR REPLACE FUNCTION public.atualizar_total_comanda()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_comanda_id UUID;
+  v_total DECIMAL(10,2);
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    SELECT comanda_id INTO v_comanda_id FROM public.pedidos WHERE id = OLD.pedido_id;
+  ELSE
+    SELECT comanda_id INTO v_comanda_id FROM public.pedidos WHERE id = NEW.pedido_id;
+  END IF;
+
+  IF v_comanda_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  SELECT COALESCE(SUM(ip.preco_unitario * ip.quantidade), 0)
+  INTO v_total
+  FROM public.itens_pedido ip
+  JOIN public.pedidos p ON ip.pedido_id = p.id
+  WHERE p.comanda_id = v_comanda_id;
+
+  UPDATE public.comandas SET total = v_total WHERE id = v_comanda_id;
+
+  RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trigger_atualizar_total_comanda ON public.itens_pedido;
+CREATE TRIGGER trigger_atualizar_total_comanda
+AFTER INSERT OR UPDATE OR DELETE ON public.itens_pedido
+FOR EACH ROW EXECUTE FUNCTION public.atualizar_total_comanda();
+
+-- ==========================================
+-- TRIGGER: atualiza status da mesa conforme comandas
+-- ==========================================
+CREATE OR REPLACE FUNCTION public.sync_mesa_status()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_mesa_id UUID;
+  v_abertas INTEGER;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    v_mesa_id := OLD.mesa_id;
+  ELSE
+    v_mesa_id := NEW.mesa_id;
+  END IF;
+
+  SELECT COUNT(*) INTO v_abertas
+  FROM public.comandas
+  WHERE mesa_id = v_mesa_id AND status = 'aberta';
+
+  UPDATE public.mesas
+  SET status = CASE WHEN v_abertas > 0 THEN 'ocupada' ELSE 'livre' END,
+      atualizado_em = NOW()
+  WHERE id = v_mesa_id;
+
+  RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trigger_sync_mesa_status ON public.comandas;
+CREATE TRIGGER trigger_sync_mesa_status
+AFTER INSERT OR UPDATE OF status OR DELETE ON public.comandas
+FOR EACH ROW EXECUTE FUNCTION public.sync_mesa_status();
+
+-- ==========================================
 -- ÍNDICES
 -- ==========================================
 CREATE INDEX IF NOT EXISTS idx_profiles_email ON public.profiles(email);
@@ -133,6 +217,8 @@ CREATE INDEX IF NOT EXISTS idx_comandas_mesa_id ON public.comandas(mesa_id);
 CREATE INDEX IF NOT EXISTS idx_comandas_numero ON public.comandas(numero);
 CREATE INDEX IF NOT EXISTS idx_pedidos_comanda_id ON public.pedidos(comanda_id);
 CREATE INDEX IF NOT EXISTS idx_itens_pedido_pedido_id ON public.itens_pedido(pedido_id);
+CREATE INDEX IF NOT EXISTS idx_pagamentos_comanda_id ON public.pagamentos(comanda_id);
+CREATE INDEX IF NOT EXISTS idx_pagamentos_data ON public.pagamentos(data_pagamento);
 
 -- ==========================================
 -- ROW LEVEL SECURITY (RLS)
@@ -143,6 +229,7 @@ ALTER TABLE public.comandas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.produtos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.pedidos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.itens_pedido ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.pagamentos ENABLE ROW LEVEL SECURITY;
 
 -- Políticas para profiles
 CREATE POLICY "Profiles readable by authenticated" ON public.profiles
@@ -198,6 +285,13 @@ CREATE POLICY "Itens pedido insertable by authenticated" ON public.itens_pedido
 CREATE POLICY "Itens pedido updatable by authenticated" ON public.itens_pedido
   FOR UPDATE USING (auth.role() = 'authenticated');
 
+-- Políticas para pagamentos
+CREATE POLICY "Pagamentos readable by authenticated" ON public.pagamentos
+  FOR SELECT USING (auth.role() = 'authenticated');
+
+CREATE POLICY "Pagamentos insertable by authenticated" ON public.pagamentos
+  FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+
 -- ==========================================
 -- REALTIME
 -- ==========================================
@@ -205,6 +299,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.mesas;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.comandas;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.pedidos;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.itens_pedido;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.pagamentos;
 
 -- ==========================================
 -- DADOS INICIAIS
@@ -231,6 +326,33 @@ INSERT INTO public.produtos (nome, preco, categoria) VALUES
   ('Porção de Frango',    35.00, 'Comida'),
   ('Pastel',              8.00,  'Comida')
 ON CONFLICT DO NOTHING;
+
+-- ==========================================
+-- MIGRAÇÃO: rode apenas se o banco já existe
+-- (não precisa rodar se executou o script completo acima)
+-- ==========================================
+/*
+-- Adicionar tabela pagamentos em banco existente:
+CREATE TABLE IF NOT EXISTS public.pagamentos (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  comanda_id UUID REFERENCES public.comandas(id) ON DELETE CASCADE,
+  valor_total DECIMAL(10, 2) NOT NULL,
+  forma_pagamento TEXT NOT NULL CHECK (forma_pagamento IN ('dinheiro', 'credito', 'debito', 'pix', 'outra')),
+  caixa_id UUID REFERENCES auth.users(id),
+  data_pagamento TIMESTAMP DEFAULT NOW(),
+  criado_em TIMESTAMP DEFAULT NOW()
+);
+ALTER TABLE public.pagamentos ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Pagamentos readable by authenticated" ON public.pagamentos FOR SELECT USING (auth.role() = 'authenticated');
+CREATE POLICY "Pagamentos insertable by authenticated" ON public.pagamentos FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+ALTER PUBLICATION supabase_realtime ADD TABLE public.pagamentos;
+
+-- Trigger: atualizar total da comanda
+-- (copie a função atualizar_total_comanda e trigger_atualizar_total_comanda acima)
+
+-- Trigger: sincronizar status da mesa
+-- (copie a função sync_mesa_status e trigger_sync_mesa_status acima)
+*/
 
 -- ==========================================
 -- PRÓXIMOS PASSOS:

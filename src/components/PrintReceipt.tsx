@@ -76,6 +76,7 @@ export function PrintReceipt({ pedido, onClose }: PrintReceiptProps) {
           lineHeight: '1.5',
           padding: '2mm',
           width: '76mm',
+          color: 'black',
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: '6px' }}>

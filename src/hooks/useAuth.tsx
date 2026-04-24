@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 
 interface AuthContextType {
   user: User | null;
+  loading: boolean;
   login: (user: User) => void;
   logout: () => void;
 }
@@ -12,32 +13,67 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Tenta carregar do localStorage primeiro
     const savedUser = localStorage.getItem('arena_user');
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
 
-    // Subscreve a mudanças na autenticação do Supabase
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session?.user) {
-        // Busca o perfil do usuário na tabela profiles (tem id, nome, email, tipo)
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('id, nome, email, tipo')
-          .eq('id', session.user.id)
-          .single();
-        
-        if (profile) {
-          const userData = profile as User;
-          setUser(userData);
-          localStorage.setItem('arena_user', JSON.stringify(userData));
+    const initializeAuth = async () => {
+      try {
+        // Verificar sessão atual do Supabase
+        const { data: { session }, error } = await supabase.auth.getSession();
+
+        if (session?.user && !error) {
+          // Buscar perfil se sessão válida
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('id, nome, email, tipo')
+            .eq('id', session.user.id)
+            .single();
+
+          if (profile) {
+            const userData = profile as User;
+            setUser(userData);
+            localStorage.setItem('arena_user', JSON.stringify(userData));
+          }
+        } else {
+          // Limpar se não há sessão válida
+          setUser(null);
+          localStorage.removeItem('arena_user');
         }
-      } else if (event === 'SIGNED_OUT') {
-        setUser(null);
-        localStorage.removeItem('arena_user');
+      } catch (error) {
+        console.error('Erro ao inicializar autenticação:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    initializeAuth();
+
+    // Subscrever mudanças na autenticação do Supabase
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      try {
+        if (session?.user) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('id, nome, email, tipo')
+            .eq('id', session.user.id)
+            .single();
+
+          if (profile) {
+            const userData = profile as User;
+            setUser(userData);
+            localStorage.setItem('arena_user', JSON.stringify(userData));
+          }
+        } else if (event === 'SIGNED_OUT') {
+          setUser(null);
+          localStorage.removeItem('arena_user');
+        }
+      } catch (error) {
+        console.error('Erro no listener de auth:', error);
       }
     });
 
@@ -58,7 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

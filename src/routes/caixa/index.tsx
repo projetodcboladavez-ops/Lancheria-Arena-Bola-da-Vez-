@@ -17,6 +17,10 @@ import {
 import { PrintReceipt, PedidoRecibo } from '../../components/PrintReceipt';
 
 export const Route = createFileRoute('/caixa/')({
+  beforeLoad: ({ context, location }) => {
+    // This will be called before the route is loaded
+    // We can add auth check here if needed
+  },
   component: CaixaDashboardComponent,
 });
 
@@ -149,13 +153,13 @@ function CaixaDashboardComponent() {
   const [fechando, setFechando] = useState(false);
   const [printQueue, setPrintQueue] = useState<PedidoRecibo[]>([]);
   const printQueueRef = useRef<PedidoRecibo[]>([]);
-  const { user, logout } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
 
   // Proteção de rota
   useEffect(() => {
-    if (!user) navigate({ to: '/' });
-  }, [user, navigate]);
+    if (!loading && !user) navigate({ to: '/' });
+  }, [user, loading, navigate]);
 
   // Carregar sessão do localStorage
   useEffect(() => {
@@ -186,11 +190,11 @@ function CaixaDashboardComponent() {
           .order('data_abertura', { ascending: false }),
         supabase
           .from('pedidos')
-          .select('id')
+          .select('id', { count: 'exact', head: true })
           .gte('criado_em', inicio),
         supabase
           .from('comandas')
-          .select('id')
+          .select('id', { count: 'exact', head: true })
           .eq('status', 'fechada')
           .gte('data_fechamento', inicio),
       ]);
@@ -203,8 +207,8 @@ function CaixaDashboardComponent() {
       });
 
       setStats({
-        mesas_atendidas: mesasAtendidas?.length ?? 0,
-        pedidos_realizados: pedidosHoje?.length ?? 0,
+        mesas_atendidas: mesasAtendidas?.count ?? 0,
+        pedidos_realizados: pedidosHoje?.count ?? 0,
         comandas_abertas: comandasAb?.length ?? 0,
         total_faturado: Object.values(porForma).reduce((a, b) => a + b, 0),
         por_forma: porForma,
@@ -320,6 +324,17 @@ function CaixaDashboardComponent() {
     credito:  { label: 'Crédito',       icon: <CreditCard className="h-4 w-4" />,  color: 'text-purple-600 bg-purple-50' },
     outra:    { label: 'Outros',        icon: <QrCode className="h-4 w-4" />,      color: 'text-gray-600 bg-gray-50' },
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-gray-600">Verificando autenticação...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 pb-8">

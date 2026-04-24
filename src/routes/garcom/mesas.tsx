@@ -36,12 +36,12 @@ function MesasComponent() {
   const [numeroError, setNumeroError] = useState('');
   const [criando, setCriando] = useState(false);
   const [loading, setLoading] = useState(true);
-  const { user, logout } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!user) navigate({ to: '/' });
-  }, [user, navigate]);
+    if (!authLoading && !user) navigate({ to: '/' });
+  }, [user, authLoading, navigate]);
 
   const fetchData = useCallback(async () => {
     try {
@@ -152,6 +152,17 @@ function MesasComponent() {
   };
 
   const handleLogout = () => { logout(); navigate({ to: '/' }); };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-gray-600">Verificando autenticação...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

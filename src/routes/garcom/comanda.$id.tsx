@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createFileRoute, useNavigate, Link } from '@tanstack/react-router';
 import { supabase } from '../../lib/supabase';
-import { Comanda, ItemPedido, Mesa } from '../../types/database';
+import { Comanda, ItemPedido, Produto } from '../../types/database';
 import { useAuth } from '../../hooks/useAuth';
 import { useRealtimeSubscription } from '../../hooks/useRealtime';
 import { Button } from '../../components/ui/button';
@@ -13,36 +13,31 @@ export const Route = createFileRoute('/garcom/comanda/$id')({
   component: ComandaDetailComponent,
 });
 
+interface ItemComanda extends ItemPedido {
+  produto: Produto;
+}
+
 function ComandaDetailComponent() {
   const { id } = Route.useParams();
   const [comanda, setComanda] = useState<Comanda | null>(null);
-  const [itens, setItens] = useState<(ItemPedido & { produto: any })[]>([]);
+  const [itens, setItens] = useState<ItemComanda[]>([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const fetchData = useCallback(async () => {
     try {
-      // Fetch command with mesa info
-      const { data: comandaData, error: comandaError } = await supabase
-        .from('comandas')
-        .select('*, mesa:mesas(*)')
-        .eq('id', id)
-        .single();
+      const [comandaRes, pedidosRes] = await Promise.all([
+        supabase.from('comandas').select('*, mesa:mesas(*)').eq('id', id).single(),
+        supabase.from('pedidos').select('id').eq('comanda_id', id),
+      ]);
 
-      if (comandaError) throw comandaError;
-      setComanda(comandaData);
+      if (comandaRes.error) throw comandaRes.error;
+      if (pedidosRes.error) throw pedidosRes.error;
 
-      // Busca IDs dos pedidos desta comanda
-      const { data: pedidosData, error: pedidosError } = await supabase
-        .from('pedidos')
-        .select('id')
-        .eq('comanda_id', id);
+      setComanda(comandaRes.data);
 
-      if (pedidosError) throw pedidosError;
-
-      const pedidoIds = (pedidosData || []).map((p: any) => p.id);
-
+      const pedidoIds = (pedidosRes.data || []).map((p: { id: string }) => p.id);
       if (pedidoIds.length > 0) {
         const { data: itensData, error: itensError } = await supabase
           .from('itens_pedido')
@@ -50,7 +45,7 @@ function ComandaDetailComponent() {
           .in('pedido_id', pedidoIds);
 
         if (itensError) throw itensError;
-        setItens(itensData || []);
+        setItens((itensData || []) as ItemComanda[]);
       } else {
         setItens([]);
       }
@@ -66,7 +61,6 @@ function ComandaDetailComponent() {
     fetchData();
   }, [fetchData]);
 
-  // Realtime updates for items
   useRealtimeSubscription('itens_pedido', fetchData);
   useRealtimeSubscription('pedidos', fetchData);
 
@@ -118,6 +112,7 @@ function ComandaDetailComponent() {
             <div className="bg-white rounded-xl p-10 text-center border border-dashed border-gray-300">
               <Receipt className="h-12 w-12 text-gray-200 mx-auto mb-2" />
               <p className="text-gray-400 text-sm">Nenhum item lançado ainda</p>
+              <p className="text-gray-300 text-xs mt-1">Use "Adicionar Item" para lançar o pedido</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -130,6 +125,9 @@ function ComandaDetailComponent() {
                       </div>
                       <div>
                         <p className="font-bold text-sm leading-tight">{item.produto?.nome}</p>
+                        {item.observacoes && (
+                          <p className="text-xs text-gray-400 truncate max-w-[150px]">{item.observacoes}</p>
+                        )}
                         <p className="text-xs text-gray-400">R$ {item.preco_unitario.toFixed(2)} un</p>
                       </div>
                     </div>
@@ -145,8 +143,8 @@ function ComandaDetailComponent() {
       </main>
 
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t flex gap-3">
-        <Link 
-          to="/garcom/cardapio" 
+        <Link
+          to="/garcom/cardapio"
           search={{ comandaId: comanda.id }}
           className="flex-1"
         >

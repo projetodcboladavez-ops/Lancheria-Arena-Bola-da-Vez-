@@ -1,0 +1,16 @@
+{
+  "projectId": "prj_G9WcaXQQv89jVzXzYIgAeJOwOZHI",
+  "orgId": "team_kXu9BPtEeXZvd6qVkkO5k9CI",
+  "projectName": "arena-bola-da-vez",
+  "settings": {
+    "createdAt": 1776979817053,
+    "framework": "vite",
+    "devCommand": null,
+    "installCommand": null,
+    "buildCommand": null,
+    "outputDirectory": null,
+    "rootDirectory": null,
+    "directoryListing": false,
+    "nodeVersion": "24.x"
+  }
+}

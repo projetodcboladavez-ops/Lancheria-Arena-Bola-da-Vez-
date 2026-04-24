@@ -1,0 +1,1 @@
+import{r as o,b as r}from"./index-CLiz1P6m.js";function a(s,e,n="*"){o.useEffect(()=>{const c=r.channel(`public:${s}`).on("postgres_changes",{event:n,schema:"public",table:s},e).subscribe();return()=>{r.removeChannel(c)}},[s,e,n])}export{a as u};

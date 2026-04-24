@@ -1,0 +1,254 @@
+{
+  "%23tanstack-start-plugin-adapters": {
+    "file": "assets/__23tanstack-start-plugin-adapters-Cwee5PKy.js",
+    "name": "__23tanstack-start-plugin-adapters",
+    "src": "%23tanstack-start-plugin-adapters",
+    "isDynamicEntry": true
+  },
+  "F:/lancheriaarena/sweet-spark-source/src/styles.css": {
+    "file": "assets/styles-DuMW8pAz.css",
+    "src": "F:/lancheriaarena/sweet-spark-source/src/styles.css"
+  },
+  "_button-BuKIwsUk.js": {
+    "file": "assets/button-BuKIwsUk.js",
+    "name": "button",
+    "imports": [
+      "_worker-entry-CeF--8aT.js"
+    ]
+  },
+  "_card-BM1feW5g.js": {
+    "file": "assets/card-BM1feW5g.js",
+    "name": "card",
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_button-BuKIwsUk.js"
+    ]
+  },
+  "_chevron-left-CTsDF1Rd.js": {
+    "file": "assets/chevron-left-CTsDF1Rd.js",
+    "name": "chevron-left",
+    "imports": [
+      "_createLucideIcon-DlXY-38E.js"
+    ]
+  },
+  "_createLucideIcon-DlXY-38E.js": {
+    "file": "assets/createLucideIcon-DlXY-38E.js",
+    "name": "createLucideIcon",
+    "imports": [
+      "_worker-entry-CeF--8aT.js"
+    ]
+  },
+  "_dialog-B6dHxjOy.js": {
+    "file": "assets/dialog-B6dHxjOy.js",
+    "name": "dialog",
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_button-BuKIwsUk.js",
+      "_router-CuttjW7A.js",
+      "_createLucideIcon-DlXY-38E.js"
+    ]
+  },
+  "_input-CgGwUQ5c.js": {
+    "file": "assets/input-CgGwUQ5c.js",
+    "name": "input",
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_button-BuKIwsUk.js"
+    ]
+  },
+  "_plus-Bbfdywe1.js": {
+    "file": "assets/plus-Bbfdywe1.js",
+    "name": "plus",
+    "imports": [
+      "_createLucideIcon-DlXY-38E.js"
+    ]
+  },
+  "_qr-code-CMV1Rx6X.js": {
+    "file": "assets/qr-code-CMV1Rx6X.js",
+    "name": "qr-code",
+    "imports": [
+      "_createLucideIcon-DlXY-38E.js"
+    ]
+  },
+  "_refresh-ccw-CsAbAgfJ.js": {
+    "file": "assets/refresh-ccw-CsAbAgfJ.js",
+    "name": "refresh-ccw",
+    "imports": [
+      "_createLucideIcon-DlXY-38E.js"
+    ]
+  },
+  "_router-CuttjW7A.js": {
+    "file": "assets/router-CuttjW7A.js",
+    "name": "router",
+    "isDynamicEntry": true,
+    "imports": [
+      "_worker-entry-CeF--8aT.js"
+    ],
+    "dynamicImports": [
+      "src/routes/index.tsx?tsr-split=component",
+      "src/routes/caixa/index.tsx?tsr-split=component",
+      "src/routes/garcom/mesas.tsx?tsr-split=component",
+      "src/routes/garcom/cardapio.tsx?tsr-split=component",
+      "src/routes/garcom/comanda.$id.tsx?tsr-split=component",
+      "src/routes/caixa/comanda.$id.tsx?tsr-split=component"
+    ],
+    "assets": [
+      "assets/styles-DuMW8pAz.css"
+    ]
+  },
+  "_sheet-CwKUnrqt.js": {
+    "file": "assets/sheet-CwKUnrqt.js",
+    "name": "sheet",
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_dialog-B6dHxjOy.js",
+      "_button-BuKIwsUk.js"
+    ]
+  },
+  "_textarea-CCYAdyAd.js": {
+    "file": "assets/textarea-CCYAdyAd.js",
+    "name": "textarea",
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_button-BuKIwsUk.js"
+    ]
+  },
+  "_useRealtime-BuxDK3op.js": {
+    "file": "assets/useRealtime-BuxDK3op.js",
+    "name": "useRealtime",
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_router-CuttjW7A.js"
+    ]
+  },
+  "_worker-entry-CeF--8aT.js": {
+    "file": "assets/worker-entry-CeF--8aT.js",
+    "name": "worker-entry",
+    "dynamicImports": [
+      "tanstack-start-manifest:v",
+      "_router-CuttjW7A.js",
+      "node_modules/@tanstack/react-start/dist/plugin/default-entry/start.ts",
+      "%23tanstack-start-plugin-adapters"
+    ]
+  },
+  "node_modules/@tanstack/react-start/dist/plugin/default-entry/start.ts": {
+    "file": "assets/start-HYkvq4Ni.js",
+    "name": "start",
+    "src": "node_modules/@tanstack/react-start/dist/plugin/default-entry/start.ts",
+    "isDynamicEntry": true
+  },
+  "src/routes/caixa/comanda.$id.tsx?tsr-split=component": {
+    "file": "assets/comanda._id-WxXrRBKt.js",
+    "name": "comanda._id",
+    "src": "src/routes/caixa/comanda.$id.tsx?tsr-split=component",
+    "isDynamicEntry": true,
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_router-CuttjW7A.js",
+      "_button-BuKIwsUk.js",
+      "_dialog-B6dHxjOy.js",
+      "_chevron-left-CTsDF1Rd.js",
+      "_qr-code-CMV1Rx6X.js",
+      "_createLucideIcon-DlXY-38E.js"
+    ]
+  },
+  "src/routes/caixa/index.tsx?tsr-split=component": {
+    "file": "assets/index-BGVg8HEA.js",
+    "name": "index",
+    "src": "src/routes/caixa/index.tsx?tsr-split=component",
+    "isDynamicEntry": true,
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_router-CuttjW7A.js",
+      "_useRealtime-BuxDK3op.js",
+      "_button-BuKIwsUk.js",
+      "_input-CgGwUQ5c.js",
+      "_textarea-CCYAdyAd.js",
+      "_card-BM1feW5g.js",
+      "_dialog-B6dHxjOy.js",
+      "_createLucideIcon-DlXY-38E.js",
+      "_refresh-ccw-CsAbAgfJ.js",
+      "_qr-code-CMV1Rx6X.js"
+    ]
+  },
+  "src/routes/garcom/cardapio.tsx?tsr-split=component": {
+    "file": "assets/cardapio-B1c1ZpxT.js",
+    "name": "cardapio",
+    "src": "src/routes/garcom/cardapio.tsx?tsr-split=component",
+    "isDynamicEntry": true,
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_router-CuttjW7A.js",
+      "_button-BuKIwsUk.js",
+      "_input-CgGwUQ5c.js",
+      "_sheet-CwKUnrqt.js",
+      "_dialog-B6dHxjOy.js",
+      "_createLucideIcon-DlXY-38E.js",
+      "_textarea-CCYAdyAd.js",
+      "_plus-Bbfdywe1.js",
+      "_chevron-left-CTsDF1Rd.js"
+    ]
+  },
+  "src/routes/garcom/comanda.$id.tsx?tsr-split=component": {
+    "file": "assets/comanda._id-BdSrgC7o.js",
+    "name": "comanda._id",
+    "src": "src/routes/garcom/comanda.$id.tsx?tsr-split=component",
+    "isDynamicEntry": true,
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_router-CuttjW7A.js",
+      "_useRealtime-BuxDK3op.js",
+      "_button-BuKIwsUk.js",
+      "_card-BM1feW5g.js",
+      "_chevron-left-CTsDF1Rd.js",
+      "_createLucideIcon-DlXY-38E.js",
+      "_plus-Bbfdywe1.js"
+    ]
+  },
+  "src/routes/garcom/mesas.tsx?tsr-split=component": {
+    "file": "assets/mesas-Ct6BSf6w.js",
+    "name": "mesas",
+    "src": "src/routes/garcom/mesas.tsx?tsr-split=component",
+    "isDynamicEntry": true,
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_router-CuttjW7A.js",
+      "_useRealtime-BuxDK3op.js",
+      "_card-BM1feW5g.js",
+      "_button-BuKIwsUk.js",
+      "_sheet-CwKUnrqt.js",
+      "_dialog-B6dHxjOy.js",
+      "_refresh-ccw-CsAbAgfJ.js",
+      "_createLucideIcon-DlXY-38E.js",
+      "_plus-Bbfdywe1.js"
+    ]
+  },
+  "src/routes/index.tsx?tsr-split=component": {
+    "file": "assets/index-hDWMg7tY.js",
+    "name": "index",
+    "src": "src/routes/index.tsx?tsr-split=component",
+    "isDynamicEntry": true,
+    "imports": [
+      "_worker-entry-CeF--8aT.js",
+      "_router-CuttjW7A.js",
+      "_button-BuKIwsUk.js",
+      "_card-BM1feW5g.js",
+      "_input-CgGwUQ5c.js"
+    ]
+  },
+  "tanstack-start-manifest:v": {
+    "file": "assets/_tanstack-start-manifest_v-hugXtY-l.js",
+    "name": "_tanstack-start-manifest_v",
+    "src": "tanstack-start-manifest:v",
+    "isDynamicEntry": true
+  },
+  "virtual:cloudflare/worker-entry": {
+    "file": "index.js",
+    "name": "index",
+    "src": "virtual:cloudflare/worker-entry",
+    "isEntry": true,
+    "imports": [
+      "_worker-entry-CeF--8aT.js"
+    ]
+  }
+}
